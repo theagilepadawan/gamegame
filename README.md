@@ -4,6 +4,12 @@
 
 This version starts exclusively from the supplied **The-Long-Run-New-York-NBIM-Arcade (1).html**. The source hash is recorded in `BASELINE.json`. All 40 original art, audio, font and identity source assets are preserved byte for byte; the runtime uses new scenery and venue art where described below.
 
+## Version 1.31 — Christmas in Oslo
+
+Unzip the playable game and open **The-Long-Run-Christmas-in-Oslo.html**. On the harbour postcard, greet Nicolai or start the run. *Jingle Jamboree* plays on the Christmas title. *Winter Level Chorus* accompanies the run from Bjørvika to Bankplassen, where Nicolai walks into the left bronze doorway.
+
+[Watch the Bankplassen arrival](release/Oslo-v131-arrival.mp4?raw=1) · [Editable game source](release/The-Long-Run-Cutscene-Handoff.zip?raw=1) · [Native artwork](release/Oslo-v131-Masters.zip?raw=1) · [Release checksums](release/SHA256SUMS.txt)
+
 ## Version 1.30 — Winter at Bankplassen
 
 Unzip the playable game and open **The-Long-Run-Christmas-in-Oslo.html**. The Christmas menu plays *Jingle Jamboree*. On the harbourfront, **Greet Nicolai** plays his recorded laugh and a hand-painted wave. Choose **Start the delivery** to hear *Winter Level Chorus*. A walker and terrier, two friends with warm drinks and a commuter share the route. Watch the sky over the waterfront around the halfway mark. The last parcel goes through the bronze doors marked **Norges Bank** at Bankplassen 2.
@@ -12,7 +18,7 @@ The canonical development server opens on the New York Story menu. Use `/?mode=o
 
 [The front page in motion](release/Oslo-v130-front-page.mp4?raw=1) · [Winter delivery clip](release/Oslo-v130-winter-delivery.mp4?raw=1) · [Entrance before and after](release/Oslo-v130-entrance-comparison.jpg?raw=1) · [Verification](docs/verification-v130.md)
 
-For editing, extract the [game source](release/The-Long-Run-Cutscene-Handoff.zip?raw=1) and [native artwork](release/Oslo-v130-Masters.zip?raw=1) into the same folder. Run `node build.mjs` in the extracted `game/` directory. [Release checksums](release/SHA256SUMS.txt)
+For editing, extract the [v1.30 game source](https://github.com/theagilepadawan/gamegame/raw/989027ed45d260c750bb8b3bf1c4600681932a7b/release/The-Long-Run-Cutscene-Handoff.zip) and [v1.30 native artwork](release/Oslo-v130-Masters.zip?raw=1) into the same folder. Run `node build.mjs` in the extracted `game/` directory. [Release checksums](release/SHA256SUMS.txt)
 
 ## Version 1.29 — Grete’s Christmas delivery
 

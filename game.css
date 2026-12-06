@@ -994,11 +994,9 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
   letter-spacing: -.073em; text-shadow: 0 2px 22px #13203366;
 }
 #intro .oslo-title em { color: var(--winter-gold); font-weight: 400; }
-[data-play-mode="oslo"] #intro #chapter-description {
-  display: block; color: #fff7e7; margin: clamp(14px,2vh,25px) 0 16px; min-height: 0;
-  max-width: 37ch; font: 400 clamp(13px,1.08vw,17px)/1.5 var(--sans); letter-spacing: 0;
-}
-[data-play-mode="oslo"] #intro .mode-switch { margin: 0 0 18px; gap: 5px; }
+[data-play-mode="oslo"] #intro #chapter-description,
+.stage[data-location="oslo"] #results :is(#cause, #result-detail):empty { display: none; }
+[data-play-mode="oslo"] #intro .mode-switch { margin: clamp(16px,3vh,30px) 0 18px; gap: 5px; }
 [data-play-mode="oslo"] #intro .mode-switch button {
   min-height: 30px; padding: 5px 13px; background: #112337c9; font-size: 11px;
   color: #e8e7df; border: 1px solid #d1d5cf52; box-shadow: none; white-space: nowrap;
@@ -1053,7 +1051,6 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
   .stage[data-play-mode="oslo"] { --cast-size: min(70vh,44vw); --cast-right: 3.5%; --cast-base: 0%; }
   [data-play-mode="oslo"] #intro { top: 51%; width: 48vw; }
   [data-play-mode="oslo"] #intro .oslo-title { font-size: clamp(37px,12vh,64px); }
-  [data-play-mode="oslo"] #intro #chapter-description { font-size: 11px; margin: 9px 0 8px; line-height: 1.3; max-width: 39ch; }
   [data-play-mode="oslo"] #intro .mode-switch { gap: 4px; margin-bottom: 9px; flex-wrap: nowrap; }
   [data-play-mode="oslo"] #intro .mode-switch button { min-height: 27px; padding: 4px 10px; font-size: 10px; }
   [data-play-mode="oslo"] #intro #start { width: min(190px,26vw); min-height: 38px; font-size: 12px; padding: 8px 11px; }
@@ -1068,7 +1065,6 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
   [data-play-mode="oslo"] .oslo-cover { background-position: center, center, 51% center; }
   [data-play-mode="oslo"] #intro { top: max(77px,10%); transform: none; width: 88%; }
   [data-play-mode="oslo"] #intro .oslo-title { font-size: clamp(50px,min(15vw,9.5dvh),90px); }
-  [data-play-mode="oslo"] #intro #chapter-description { max-width: 33ch; font-size: 13px; margin: 12px 0; }
   [data-play-mode="oslo"] #intro .mode-switch { margin-bottom: 10px; }
   [data-play-mode="oslo"] #intro #start { width: 51vw; font-size: 13px; min-height: 43px; }
   [data-play-mode="oslo"] .oslo-route { bottom: max(3%,env(safe-area-inset-bottom)); font-size: 10px; }

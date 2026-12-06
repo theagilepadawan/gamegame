@@ -1,4 +1,8 @@
-# Version 1.30 — Winter at Bankplassen
+# Version 1.31 — Christmas in Oslo
+
+[Title playback and controls](../release/Oslo-v131-title-browser.json) · [Bankplassen arrival and complete course](../release/Oslo-v131-course-browser.json) · [Entrance recording](../release/Oslo-v131-arrival.mp4)
+
+## Version 1.30 — Winter at Bankplassen
 
 The [winter release verification](verification-v130.md) covers the title, the sleigh, the street population, soundtrack and office arrival.
 

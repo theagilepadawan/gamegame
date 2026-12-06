@@ -5,9 +5,9 @@
   "use strict";
   const speed = 320, duration = 60;
   const district = {
-    id: "oslo", name: "CHRISTMAS IN OSLO", title: "THE LAST DELIVERY",
+    id: "oslo", name: "CHRISTMAS IN OSLO", title: "CHRISTMAS IN OSLO",
     place: "OSLO", duration, highRoute: "QUAYSIDE WALK", lowRoute: "HARBOUR ROAD",
-    finish: "Delivery received.",
+    finish: "Bankplassen 2.",
     phases: [
       {id:"bjorvika", name:"BJØRVIKA", start:0, end:14},
       {id:"akershus", name:"AKERSHUSSTRANDA", start:14, end:28},
@@ -369,37 +369,114 @@
     return {x:x+door.x*scale,y:y+door.y*scale,width:(door.right-door.left)*scale,height:(door.y-door.top)*scale};
   }
   const arrivals = new WeakMap();
-  function beginArrival(run) {
-    const gravity=1950, end=entry(run), floor=run.floorY, vy=run.grounded ? 0 : run.vy;
-    const land=run.grounded ? 0 : (Math.sqrt(vy*vy+2*gravity*Math.max(0,floor-run.y))-vy)/gravity;
-    const landingX=Math.min(end.x-22,run.x+run.speed*land*.72);
-    const turnX=Math.max(landingX,end.x-46);
-    const approach=Math.max(0,(turnX-landingX)/speed);
-    arrivals.set(run,{land, landingX, turnX, approach, vy, floor, startY:run.y,
-      duration:land+approach+2.85});
-  }
-  function arrivalDuration(run) { return arrivals.get(run)?.duration || 2.85; }
+  const turnTime=.32, stepDuration=.40, sillStep=4, lastStep=6, fullHeight=128;
   const smooth=t=>t*t*(3-2*t);
+  const limited=t=>Math.max(0,Math.min(1,t));
+  // Each row describes the actual seasonal atlas in its 362 px cells: crown,
+  // low sole, coat centre, then the contact point on the weight-bearing boot.
+  const walkPoses=[
+    [38,356,204,255,355],[39,355,178,214,355],[39,355,171,208,355],[39,355,180,209,355],
+    [35,348,186,174,340],[35,346,186,175,340],[35,344,190,181,344],[35,346,190,181,339],
+    [37,344,177,187,339],[37,343,177,185,343],[36,342,176,182,342],[36,333,177,185,324]
+  ];
+  function beginArrival(run) {
+    const gravity=1950, gate=entry(run), floor=run.floorY, vy=run.grounded ? 0 : run.vy;
+    const land=run.grounded ? 0 : (Math.sqrt(vy*vy+2*gravity*Math.max(0,floor-run.y))-vy)/gravity;
+    const landingX=Math.max(run.x,Math.min(gate.x-50,run.x+run.speed*land*.75));
+    // Preserve approach velocity, brake down to the first turning pose, then
+    // finish the pivot directly in line with the door's central bronze seam.
+    const turnSpeed=34, carry=turnSpeed*turnTime/2;
+    const brakeDistance=Math.max(0,Math.min((speed+turnSpeed)*.12,gate.x-carry-landingX));
+    const brakeTime=2*brakeDistance/(speed+turnSpeed);
+    const cruise=Math.max(0,(gate.x-carry-brakeDistance-landingX)/speed);
+    const turnAt=land+cruise+brakeTime, walkAt=turnAt+turnTime;
+    const sillAt=walkAt+sillStep*stepDuration, closeAt=sillAt+.28, closedAt=closeAt+.72;
+    arrivals.set(run,{land,landingX,vy,floor,startY:run.y,turnSpeed,carry,cruise,brakeTime,
+      turnAt,walkAt,sillAt,closeAt,closedAt,duration:closedAt+.14});
+  }
+  function arrivalDuration(run) { return arrivals.get(run)?.duration || 3; }
   function actor(run,age) {
     const m=arrivals.get(run);
     if(!m || !run.won) return null;
-    const portal=entry(run);
+    const gate=entry(run);
     if(age<m.land) {
       return {x:run.x+(m.landingX-run.x)*age/m.land,y:Math.min(m.floor,m.startY+m.vy*age+975*age*age),
         action:m.vy+1950*age<0?"jump":"fall",frame:0,shadowY:m.floor};
     }
-    const elapsed=age-m.land;
-    if(elapsed<m.approach) return {x:m.landingX+elapsed*speed,y:m.floor,shadowY:m.floor,
-      action:"run",frame:Math.floor((run.distance+elapsed*speed)/28)%6};
-    const walkTime=elapsed-m.approach, turn=Math.min(1,walkTime/.42);
-    const steps=Math.max(0,Math.min(1,(walkTime-.42)/2.15)), depth=smooth(steps);
-    const startX=Math.min(portal.x,m.turnX+14), endY=portal.y-portal.height*.12;
-    const y=m.floor+(endY-m.floor)*depth;
-    const x=m.turnX+(startX-m.turnX)*smooth(turn)+(portal.x-startX)*depth
-      +portal.width*.36*smooth(Math.max(0,(depth-.56)/.44));
-    const scale=1-depth*(1-Math.min(.78,(portal.height-5)/100));
-    return {x,y,shadowY:y,action:"walk",frame:turn<1?Math.min(3,Math.floor(turn*4)):4+Math.floor(steps*16)%8,
-      phase:turn<1?"turn":"inside",depth,scale,opacity:1-.12*depth-.88*smooth(Math.max(0,(depth-.83)/.17))};
+    if(age<m.turnAt) {
+      const elapsed=age-m.land, brake=Math.max(0,elapsed-m.cruise);
+      const x=m.landingX+speed*elapsed+(m.brakeTime ? (m.turnSpeed-speed)*brake*brake/(2*m.brakeTime) : 0);
+      return {x,y:m.floor,shadowY:m.floor,action:"run",frame:Math.floor((run.distance+x-run.x)/28)%6};
+    }
+    if(age<m.walkAt) {
+      const t=limited((age-m.turnAt)/turnTime);
+      const x=gate.x-m.carry*(1-t)*(1-t), frame=Math.min(3,Math.floor(t*4));
+      const [crown,sole,centre,boot]=walkPoses[frame];
+      return {x,y:m.floor,action:"walk",phase:"turn",frame,scale:1,depth:0,opacity:1,
+        shadowX:x+(boot-centre)*fullHeight/(sole-crown),shadowY:m.floor,bendX:0,bendY:0};
+    }
+    const stride=Math.max(0,Math.min(lastStep,(age-m.walkAt)/stepDuration));
+    const step=Math.min(lastStep-1,Math.floor(stride)), beat=stride-step;
+    const frame=4+(step%2)*4+Math.min(3,Math.floor(beat*4));
+    // Walk a straight line in depth. Equal physical steps shorten on screen
+    // as the ground recedes. The fourth contact lands on the painted sill.
+    const sillScale=Math.min(.94,(gate.height-5)/fullHeight);
+    const project=s=>s/(sillScale*sillStep+(1-sillScale)*s);
+    const at=s=>m.floor+(gate.y-m.floor)*project(s);
+    const distance=step+.5*(beat+smooth(beat)), depth=project(distance);
+    const scale=1-(1-sillScale)*depth, x=gate.x, y=at(distance);
+    const [crown,sole,centre,bootX,bootY]=walkPoses[frame], px=fullHeight*scale/(sole-crown);
+    const ankleX=x+(bootX-centre)*px, ankleY=y+(bootY-sole)*px;
+    // Through mid-stance the supporting boot stays on one paving stone. A
+    // slight bend below the coat lets the torso continue over that foot.
+    const pin=smooth(limited(Math.min(beat,1-beat)/.30));
+    const plantScale=1-(1-sillScale)*project(step+.5);
+    const bendX=(x+(step%2 ? 3 : -3)*plantScale-ankleX)*pin;
+    const bendY=(at(step+.5)-plantScale-ankleY)*pin;
+    return {x,y,action:"walk",phase:"inside",frame,scale,depth:depth/project(lastStep),opacity:1,
+      crossed:age>=m.sillAt,gate,shadowX:ankleX+bendX,shadowY:ankleY+bendY,bendX,bendY};
+  }
+
+  function clipDoor(c,pose) {
+    if(!pose.crossed) return;
+    const g=pose.gate;
+    c.beginPath();c.rect(g.x-g.width/2,g.y-g.height,g.width,g.height+.3);c.clip();
+  }
+  function drawWalk(c,run,age) {
+    const pose=actor(run,age);
+    if(!pose || pose.action!=="walk" || !images.board?.naturalWidth) return false;
+    const f=pose.frame, [crown,sole,centre,,bootY]=walkPoses[f];
+    const k=fullHeight*pose.scale/(sole-crown);
+    const cell=362, u=(f%4)*cell, v=Math.floor(f/4)*cell;
+    c.save();clipDoor(c,pose);
+    c.translate(pose.x-centre*k,pose.y-sole*k);c.scale(k,k);
+    if(!pose.bendX && !pose.bendY) c.drawImage(images.board,u,v,cell,cell,0,0,cell,cell);
+    else {
+      // The upper body keeps its proportions. The lower legs flex about the
+      // knee, meeting the weight-bearing sole and its small contact shadow.
+      const knee=251, reach=(bootY-knee)*k;
+      c.drawImage(images.board,u,v,cell,knee,0,0,cell,knee);
+      c.translate(0,knee);c.transform(1,0,pose.bendX/reach,1+pose.bendY/reach,0,0);
+      c.drawImage(images.board,u,v+knee,cell,cell-knee,0,0,cell,cell-knee);
+    }
+    c.restore();return true;
+  }
+  let footShadow;
+  function drawContact(c,pose) {
+    if(!footShadow) {
+      footShadow=document.createElement("canvas");footShadow.width=footShadow.height=64;
+      const brush=footShadow.getContext("2d"), fade=brush.createRadialGradient(32,32,3,32,32,32);
+      fade.addColorStop(0,"#15212cdc");fade.addColorStop(.48,"#1f2c3b9c");fade.addColorStop(1,"#32445400");
+      brush.fillStyle=fade;brush.fillRect(0,0,64,64);
+    }
+    const scale=pose.scale??1;
+    const stamp=(x,y,rx,ry)=>c.drawImage(footShadow,x-rx*scale,y-ry*scale,rx*scale*2,ry*scale*2);
+    c.save();clipDoor(c,pose);
+    c.globalAlpha*=.44;stamp(pose.x,pose.shadowY??pose.y,pose.action==="walk"?16:24,3.5);
+    if(pose.shadowX!==undefined) {
+      c.globalAlpha=1;stamp(pose.shadowX,pose.shadowY,6.8,1.9);
+    }
+    c.restore();
   }
 
   function leaves(c,gate,open) {
@@ -424,7 +501,9 @@
 
   function opening(run,age) {
     const m=arrivals.get(run);
-    return m && run.won ? smooth(Math.min(1,Math.max(0,(age-m.land-m.approach+.38)/.97))) : 0;
+    if(!m || !run.won) return 0;
+    const outward=smooth(limited((age-m.turnAt+.38)/.85));
+    return outward*(1-smooth(limited((age-m.closeAt)/(m.closedAt-m.closeAt))));
   }
   function doorLight(c,run,age) {
     const open=opening(run,age);
@@ -444,16 +523,17 @@
     c.lineTo(x+gate.width*1.07,gate.y+30);c.lineTo(x-gate.width*.15,gate.y+30);c.closePath();c.fill();c.restore();
   }
   function doorFront(c,run,age) {
-    const open=opening(run,age);
-    if(!open) return;
-    const pose=actor(run,age),gate=entry(run);
-    if(pose?.phase==="inside" && pose.y<=gate.y) leaves(c,gate,open);
+    const m=arrivals.get(run);
+    // Once both feet pass the sill, the bronze leaves are the near surface.
+    // The opaque closing texture fully hides the person behind it.
+    if(m && age>=m.sillAt) leaves(c,entry(run),opening(run,age));
   }
   function inspectArrival(run) {
     const p=entry(run),m=arrivals.get(run);
     return {id:"oslo",active:!!m,boarding:!!m,ready:ready(),walkReady:!!images.board?.naturalWidth,
-      threshold:p.x,floor:run.floorY,boardingFloor:p.y,turnAt:m?m.land+m.approach:null,
-      walkAt:m?m.land+m.approach+.42:null,duration:arrivalDuration(run)};
+      threshold:p.x,floor:run.floorY,boardingFloor:p.y,landAt:m?.land??null,turnAt:m?.turnAt??null,
+      walkAt:m?.walkAt??null,sillAt:m?.sillAt??null,closeAt:m?.closeAt??null,closedAt:m?.closedAt??null,
+      stepDuration,duration:arrivalDuration(run)};
   }
   function backdrop2d(c,w,h,distance){
     c.fillStyle="#22354b";c.fillRect(0,0,w,h);
@@ -464,5 +544,5 @@
     "assets/oslo/backdrop-03.webp","assets/oslo/backdrop-04.webp",
     "assets/oslo/backdrop-05.webp","assets/oslo/backdrop-06.webp"];
   window.LR_OSLO={district,load,ready,images,terrain,prepare,drawTerrain,props,
-    harbour,sampleFrame,bootPrint,powder,projection,venue,entry,beginArrival,arrivalDuration,actor,doorLight,doorFront,inspectArrival,layout,backdrop2d,flake,count,snowLimit,snowAtlas,snowCell:cell,snowAngles:angles,snow2d};
+    harbour,sampleFrame,bootPrint,powder,projection,venue,entry,beginArrival,arrivalDuration,actor,drawWalk,drawContact,doorLight,doorFront,inspectArrival,layout,backdrop2d,flake,count,snowLimit,snowAtlas,snowCell:cell,snowAngles:angles,snow2d};
 })();

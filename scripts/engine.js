@@ -22500,7 +22500,7 @@ po.src = "assets/original-36.webp";
 var $A = new eg(), nu = false, uo = false, Ot = { opening: { name: "Opening Bell", place: "LOWER MANHATTAN", note: "BULL RUN / SELL-OFF / IPO", copy: "Climb the bull run. Ride the sell-off.<br>Deflate the hype. Catch the 6 uptown.", next: "midtown" }, park: { name: "Central Park", place: "CENTRAL PARK", note: "LAKESIDE / CANOPY / STEPPING STONES", copy: "Autumn hills. A different path.<br>Follow the lake or take the canopy.", next: null }, midtown: { name: "Midtown", place: "MIDTOWN MANHATTAN", note: "STREET / SCAFFOLDS / CRANE WALK", copy: "Street level or the scaffold route.<br>Ride the cranes. Keep moving.", next: "park" } }, at = "opening";
 Ot.oslo = {
   name: "Christmas in Oslo", place: "OSLO", note: "BJØRVIKA → RÅDHUSPLASSEN → BANKPLASSEN",
-  copy: "Grete has one last parcel for Bankplassen. Jump the trolleys and slide under the Christmas lights.",
+  copy: "",
   next: null
 };
 let beforeOslo = null, osloLoadFailed = false;
@@ -22707,7 +22707,7 @@ function mD() {
   window.LR_FINISH?.begin(q, PA);
   window.LR_MUSIC?.page("arrival");
   m("#touch-controls").classList.add("hidden");
-  if (De(), ni = 0, m("#event").classList.remove("show"), m("#ticker-text").textContent = q.districtId === "oslo" ? "One last parcel, delivered by hand." : q.districtId === "park" ? "The best returns sometimes come with a view." : q.districtId === "midtown" ? "Built for the long run." : "Hype is temporary. The horizon is long.", CA(523, 0.55, "sine", 0.03), CA(784, 0.7, "sine", 0.02), CA(1046, 0.85, "sine", 0.012), !gA) for (let e24 = 0; e24 < 30; e24++) bt.push({ x: q.x + (Math.random() - 0.5) * 110, y: q.y - 105 - Math.random() * 85, vx: (Math.random() - 0.5) * 120, vy: -45 - Math.random() * 150, life: 0.8 + Math.random() * 0.5, color: ["#eac98a", "#9fdec8", "#fff0c5"][e24 % 3], size: 3 });
+  if (De(), ni = 0, m("#event").classList.remove("show"), m("#ticker-text").textContent = q.districtId === "oslo" ? q.district.finish : q.districtId === "park" ? "The best returns sometimes come with a view." : q.districtId === "midtown" ? "Built for the long run." : "Hype is temporary. The horizon is long.", CA(523, 0.55, "sine", 0.03), CA(784, 0.7, "sine", 0.02), CA(1046, 0.85, "sine", 0.012), !gA) for (let e24 = 0; e24 < 30; e24++) bt.push({ x: q.x + (Math.random() - 0.5) * 110, y: q.y - 105 - Math.random() * 85, vx: (Math.random() - 0.5) * 120, vy: -45 - Math.random() * 150, life: 0.8 + Math.random() * 0.5, color: ["#eac98a", "#9fdec8", "#fff0c5"][e24 % 3], size: 3 });
 }
 async function qu() {
   try {
@@ -22764,7 +22764,7 @@ function Ko(e24 = zA, A = {}) {
   for (let r of ["#intro", "#home-caption", "#results", "#pause-screen"]) m(r).classList.add("hidden");
   window.LR_CINEMA?.prepare(q);
   for (let r of ["#live-hud", "#pause", "#touch-controls"]) m(r).classList.remove("hidden");
-  m("#district").textContent = Ot[q.districtId || "opening"].place, m("#pause").textContent = "\u2161", m("#pause").setAttribute("aria-label", "Pause"), m("#event").classList.remove("show", "hidden"), m("#next-chapter").classList.add("hidden"), m("#ticker-text").textContent = q.districtId === "oslo" ? "Grete’s delivery window closes at Christmas." : q.districtId === "park" ? "A long horizon leaves room for a walk in the park." : q.districtId === "midtown" ? "The growth outlook is under construction." : "Markets react to markets reacting.", Vu(), ht.focus({ preventScroll: true }), CA(392, 0.09), setTimeout(() => CA(587, 0.13), 100);
+  m("#district").textContent = Ot[q.districtId || "opening"].place, m("#pause").textContent = "\u2161", m("#pause").setAttribute("aria-label", "Pause"), m("#event").classList.remove("show", "hidden"), m("#next-chapter").classList.add("hidden"), m("#ticker-text").textContent = q.districtId === "oslo" ? "Jump the trolleys and slide under the Christmas lights." : q.districtId === "park" ? "A long horizon leaves room for a walk in the park." : q.districtId === "midtown" ? "The growth outlook is under construction." : "Markets react to markets reacting.", Vu(), ht.focus({ preventScroll: true }), CA(392, 0.09), setTimeout(() => CA(587, 0.13), 100);
   // Portrait may immediately pause the run. Apply that state after showing the run UI.
   fQ();
 }
@@ -22779,11 +22779,12 @@ function qQ() {
   let t = q.collected >= 85 ? "GOLD RETURN" : q.collected >= 55 ? "SILVER RETURN" : "BRONZE RETURN";
   m("#result-detail").textContent = (q.won ? t + " · " : "") + (q.routeChoice ? q.routeChoice.label + " · " : "") + q.airLandings + " platform landings · " + q.collected + " pickups · best " + Math.max(e24, q.score).toLocaleString();
   if (story) m("#result-detail").textContent = q.won ? q.districtId === "park" ? "Endless is now open. The city has a few more surprises." : A.next === "park" ? "A change of pace awaits in Central Park." : "Next stop: Midtown." : "The next chapter is still ahead of you.";
+  m("#result-heading").lang = q.districtId === "oslo" && q.won ? "nb" : document.documentElement.lang;
   if (q.districtId === "oslo") {
     m("#result-tag").textContent = q.won ? "BANKPLASSEN · CHRISTMAS EVE" : "CHRISTMAS IN OSLO";
-    m("#result-heading").innerHTML = q.won ? "God<br><span>jul!</span>" : "One more<br><span>delivery.</span>";
-    m("#cause").textContent = q.won ? "Inside Grete’s parcel? Non-slip socks for the risk committee." : q.cause;
-    m("#result-detail").textContent = q.won ? "Someone has already asked for a second pair." : "The parcel is waiting at Bjørvika.";
+    m("#result-heading").innerHTML = q.won ? "God <br><span>jul!</span>" : "Try<br><span>again.</span>";
+    m("#cause").textContent = q.won ? "" : q.cause;
+    m("#result-detail").textContent = "";
   }
   window.LR_ENDLESS && LR_ENDLESS.results(q, m);
   m("#result-seed").textContent = story ? "" : "WORLD · " + or(q.seed);
@@ -22846,7 +22847,7 @@ m("#home").onclick = () => Cu();
 m("#resume").onclick = CQ;
 m("#pause").onclick = () => b === "playing" ? sr() : CQ();
 m("#quit").onclick = () => {
-  q.cause = "A strategic early exit. The city will still be here.", qQ();
+  q.cause = q.districtId === "oslo" ? "" : "A strategic early exit. The city will still be here.", qQ();
 };
 m("#new-run").onclick = () => {
   b !== "over" || q.mode !== "endless" || (qe = vo(), Ko("endless"));
@@ -23382,7 +23383,10 @@ function vu(e24 = false) {
       if (!exitActor && (q.grounded && q.support !== null || !LR_GAPS.overlaps(q.obstacles, q.x - 20, q.x + 20, i))) { d.fillStyle = "#03091288"; d.beginPath(); d.ellipse(q.x, (q.grounded ? q.y : q.floorY ?? T) + 2, 25, 4, 0, 0, Math.PI * 2); d.fill(); }
       let E = q.won ? "idle" : q.flight ? q.grounded ? "run" : "jump" : q.sliding ? "slide" : q.slideRecoverAge >= 0 ? "recover" : q.superJumpAge >= 0 ? "superjump" : q.flipAge >= 0 ? "flip" : q.grounded ? "run" : q.vy < 0 ? "jump" : "fall";
       if (exitActor) {
-        d.save(); d.globalAlpha *= exitActor.opacity ?? 1; d.fillStyle = "#03091266"; d.beginPath(); d.ellipse(exitActor.x, (exitActor.shadowY ?? q.floorY) + 2, 23, 3, 0, 0, Math.PI * 2); d.fill(); d.restore();
+        if (a === "oslo") LR_OSLO.drawContact(d,exitActor);
+        else {
+          d.save(); d.globalAlpha *= exitActor.opacity ?? 1; d.fillStyle = "#03091266"; d.beginPath(); d.ellipse(exitActor.x, (exitActor.shadowY ?? q.floorY) + 2, 23, 3, 0, 0, Math.PI * 2); d.fill(); d.restore();
+        }
         MQ(exitActor.x, exitActor.y, exitActor.action, exitActor.frame);
       } else o || MQ(q.x, ir + (q.y - ir) * t, E, Math.floor(q.distance / 28) % 6);
       window.LR_FINISH?.front(d, q, eA, ni);

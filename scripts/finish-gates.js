@@ -141,7 +141,8 @@
       opacity: 1 - .24 * Math.max(0, (depth - .12) / .88)};
   }
   function drawWalk(ctx, runner, x, y, frame, scale, run, age) {
-    const atlas = run?.districtId === "oslo" ? LR_OSLO.images.board : walkImage;
+    if(run?.districtId === "oslo") return LR_OSLO.drawWalk(ctx,run,age);
+    const atlas = walkImage;
     if (runner !== "nicolai" || !atlas?.complete || !atlas.naturalWidth) return false;
     // Registered native poses turn first, then show the back of his jacket.
     // Perspective is anchored at his feet, never scaled about the head.
