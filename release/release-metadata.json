@@ -1,21 +1,21 @@
 {
-  "version": "1.30.0",
+  "version": "1.31.0",
   "archive": "release/The-Long-Run-NBIM.zip",
-  "bytes": 67406724,
-  "sha256": "d7ee7e239947ed16cd7e818e924952386e87198da067813eec98a2421e643b23",
+  "bytes": 67438081,
+  "sha256": "b3f8989e078b4f8b13553b23356827598634844c73d6e9055c9edaf9f4a6dd1c",
   "entry": "The-Long-Run-Christmas-in-Oslo.html",
-  "htmlBytes": 90355780,
-  "htmlSha256": "a1815cbd0c3b638b6e8cb2bc26c69a8fc81736868a2aaaab041a73ec26faa138",
+  "htmlBytes": 90399661,
+  "htmlSha256": "18502467fb1ecef91c339e12e06710092b41dbab880428af2842231296f6f33f",
   "crcVerified": true,
   "htmlByteIdentical": true,
   "sourceArchives": [
     {
       "filename": "The-Long-Run-Cutscene-Handoff.zip",
-      "bytes": 76251253,
-      "sha256": "7bbad9420f4bfef6a83d7242bb855051d761ca5f56ecd42095316b2372b140b1"
+      "bytes": 74910525,
+      "sha256": "7403594eb2f78e65e481a4eb39b9d5ad2d5a37e397d13560371748bebd9e3bd7"
     },
     {
-      "filename": "Oslo-v130-Masters.zip",
+      "filename": "Oslo-v131-Masters.zip",
       "bytes": 72751979,
       "sha256": "3cce81e4364581e24cee8c1338f007dea8cb7c2c1a9d7e26c3b34d88e9fb0e40"
     }
@@ -27,17 +27,16 @@
     "City-Asset-Choices.png",
     "Park-Asset-Choices.png",
     "The-Long-Run-Cutscene-Handoff.zip",
-    "Oslo-v130-Masters.zip",
-    "Oslo-v130-bankplassen.png",
-    "Oslo-v130-course-browser.json",
-    "Oslo-v130-entrance-comparison.jpg",
-    "Oslo-v130-flyby.png",
-    "Oslo-v130-front-page.mp4",
-    "Oslo-v130-opera.png",
-    "Oslo-v130-title-browser.json",
-    "Oslo-v130-title-desktop.jpg",
-    "Oslo-v130-title-mobile.jpg",
-    "Oslo-v130-winter-delivery.mp4"
+    "Oslo-v131-Masters.zip",
+    "Oslo-v131-arrival.mp4",
+    "Oslo-v131-bankplassen.png",
+    "Oslo-v131-course-browser.json",
+    "Oslo-v131-ending.jpg",
+    "Oslo-v131-entry-detail.jpg",
+    "Oslo-v131-flyby.png",
+    "Oslo-v131-title-browser.json",
+    "Oslo-v131-title-desktop.jpg",
+    "Oslo-v131-title-mobile.jpg"
   ],
   "omitted": []
 }

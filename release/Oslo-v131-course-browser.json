@@ -1,0 +1,1213 @@
+{
+  "standalone": true,
+  "browser": "156.0.8078.79",
+  "reports": [
+    {
+      "profile": {
+        "name": "desktop",
+        "width": 1280,
+        "height": 720,
+        "runner": "nicolai"
+      },
+      "documentSha256": "18502467fb1ecef91c339e12e06710092b41dbab880428af2842231296f6f33f",
+      "textures": {
+        "runner": "a53911d52665cb2ec91449a6a2867c798c6bcf6f3159c5e15d683279e1cef477",
+        "flip": "4de3322dbc58772fc96cabcee3191baf832d4ec2280225dca11381f2b849ce29",
+        "board": "e56d40eaf58f728378f00970d6bc0e1f200dcd5fff1300f465f3d49a7c41af93"
+      },
+      "result": {
+        "hits": [],
+        "clearances": [
+          {
+            "label": "LOW OVERHEADS",
+            "textures": [
+              {
+                "width": 1032,
+                "height": 822
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              }
+            ],
+            "overlap": 0,
+            "riderPixels": 3692,
+            "polesOrDecorations": 0,
+            "paintedBeam": true,
+            "visualClearance": 33,
+            "physicsClearance": 19.055637692864366
+          },
+          {
+            "label": "LOW CLEARANCE",
+            "textures": [
+              {
+                "width": 1032,
+                "height": 822
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              }
+            ],
+            "overlap": 0,
+            "riderPixels": 3681,
+            "polesOrDecorations": 0,
+            "paintedBeam": true,
+            "visualClearance": 38,
+            "physicsClearance": 23.622556546698206
+          },
+          {
+            "label": "RIBBON CUTTING",
+            "textures": [
+              {
+                "width": 1032,
+                "height": 822
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              }
+            ],
+            "overlap": 0,
+            "riderPixels": 3681,
+            "polesOrDecorations": 0,
+            "paintedBeam": true,
+            "visualClearance": 32,
+            "physicsClearance": 18
+          },
+          {
+            "label": "LAST POST",
+            "textures": [
+              {
+                "width": 1032,
+                "height": 822
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              }
+            ],
+            "overlap": 0,
+            "riderPixels": 3681,
+            "polesOrDecorations": 0,
+            "paintedBeam": true,
+            "visualClearance": 39,
+            "physicsClearance": 24.724210714200012
+          },
+          {
+            "label": "JULEPOST",
+            "textures": [
+              {
+                "width": 1032,
+                "height": 822
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              }
+            ],
+            "overlap": 0,
+            "riderPixels": 3681,
+            "polesOrDecorations": 0,
+            "paintedBeam": true,
+            "visualClearance": 32,
+            "physicsClearance": 18
+          }
+        ],
+        "quips": [
+          {
+            "text": "We value these at cost until someone opens them.",
+            "speaker": "GRETE",
+            "time": 5.508333333333397,
+            "cleared": 1,
+            "visible": true,
+            "fontPixels": 12.8
+          },
+          {
+            "text": "Facilities said they could lower our overheads.",
+            "speaker": "GRETE",
+            "time": 9.891666666666746,
+            "cleared": 2,
+            "visible": true,
+            "fontPixels": 12.8
+          },
+          {
+            "text": "Follow the quay around the fortress.",
+            "speaker": "GRETE",
+            "time": 14.008333333333178,
+            "cleared": 3,
+            "visible": true,
+            "fontPixels": 12.8
+          },
+          {
+            "text": "A steady route is still a strategy.",
+            "speaker": "GRETE",
+            "time": 16.208333333333055,
+            "cleared": 3,
+            "visible": true,
+            "fontPixels": 12.8
+          },
+          {
+            "text": "The staff sock options vest in pairs.",
+            "speaker": "GRETE",
+            "time": 19.208333333332885,
+            "cleared": 4,
+            "visible": true,
+            "fontPixels": 12.8
+          },
+          {
+            "text": "Turn inland at the twin towers.",
+            "speaker": "GRETE",
+            "time": 28.008333333332384,
+            "cleared": 5,
+            "visible": true,
+            "fontPixels": 12.8
+          },
+          {
+            "text": "Keep the receipt. Even good presents have returns.",
+            "speaker": "GRETE",
+            "time": 31.508333333332185,
+            "cleared": 6,
+            "visible": true,
+            "fontPixels": 12.8
+          },
+          {
+            "text": "The upper route is open for the Santa rally.",
+            "speaker": "GRETE",
+            "time": 40.008333333331706,
+            "cleared": 7,
+            "visible": true,
+            "fontPixels": 12.8
+          },
+          {
+            "text": "One sleigh is a very small sample for a rally.",
+            "speaker": "GRETE",
+            "time": 43.908333333331484,
+            "cleared": 8,
+            "visible": true,
+            "fontPixels": 12.8
+          },
+          {
+            "text": "Bankplassen 2. Look for the light in the doorway.",
+            "speaker": "GRETE",
+            "time": 49.008333333331194,
+            "cleared": 9,
+            "visible": true,
+            "fontPixels": 12.8
+          },
+          {
+            "text": "The gingerbread audit is one biscuit short. Again.",
+            "speaker": "GRETE",
+            "time": 52.008333333331024,
+            "cleared": 10,
+            "visible": true,
+            "fontPixels": 12.8
+          }
+        ],
+        "jumps": 6,
+        "slides": 5,
+        "supported": true,
+        "actualJump": true,
+        "actualSlide": true,
+        "double": true,
+        "triple": true,
+        "actors": [
+          "run",
+          "walk"
+        ],
+        "obstacles": 11,
+        "won": true,
+        "cleared": 11,
+        "time": 60.00833333333057,
+        "text": "BANKPLASSEN · CHRISTMAS EVE\nGod jul!\nMain menu\n→\nRetry chapter ↻"
+      },
+      "samples": [
+        {
+          "dead": false,
+          "cause": "",
+          "time": 6.5416666666667815,
+          "performance": {
+            "samples": 120,
+            "fps": 57.1,
+            "frameP95Ms": 16.8,
+            "cpuP95Ms": 2.6,
+            "physicsHz": 120,
+            "pixelRatio": 1,
+            "pixelRatioCap": 2.25,
+            "mobileZoom": 1,
+            "worldWidth": 960,
+            "worldHeight": 540,
+            "renderer": "district-canvas"
+          }
+        },
+        {
+          "dead": false,
+          "cause": "",
+          "time": 30.90833333333222,
+          "performance": {
+            "samples": 120,
+            "fps": 58.1,
+            "frameP95Ms": 16.8,
+            "cpuP95Ms": 8.3,
+            "physicsHz": 120,
+            "pixelRatio": 1,
+            "pixelRatioCap": 2.25,
+            "mobileZoom": 1,
+            "worldWidth": 960,
+            "worldHeight": 540,
+            "renderer": "district-canvas"
+          }
+        },
+        {
+          "dead": false,
+          "cause": "",
+          "time": 35.224999999998644,
+          "performance": {
+            "samples": 120,
+            "fps": 59,
+            "frameP95Ms": 16.8,
+            "cpuP95Ms": 9.5,
+            "physicsHz": 120,
+            "pixelRatio": 1,
+            "pixelRatioCap": 2.25,
+            "mobileZoom": 1,
+            "worldWidth": 960,
+            "worldHeight": 540,
+            "renderer": "district-canvas"
+          }
+        },
+        {
+          "dead": false,
+          "cause": "",
+          "time": 54.09166666666424,
+          "performance": {
+            "samples": 120,
+            "fps": 60,
+            "frameP95Ms": 16.7,
+            "cpuP95Ms": 7.5,
+            "physicsHz": 120,
+            "pixelRatio": 1,
+            "pixelRatioCap": 2.25,
+            "mobileZoom": 1,
+            "worldWidth": 960,
+            "worldHeight": 540,
+            "renderer": "district-canvas"
+          }
+        }
+      ],
+      "snow": {
+        "renderer": "district-canvas",
+        "flakes": 255,
+        "skylineWeatherIncluded": true,
+        "quarters": [
+          1263,
+          662,
+          518,
+          412
+        ],
+        "litFraction": 0.007965959821428571,
+        "reducedMotionStopsLive": true
+      },
+      "panelSweep": {
+        "samples": 601,
+        "paintedTiles": 6,
+        "joins": 5,
+        "largestGap": 0,
+        "maxVerticalDrift": 0
+      },
+      "panoramaSha256": [
+        "592f1367df93607f2bfe1ee9e4f0a1c9e73f32f666e7b324d6d5be28f71099fa",
+        "f315b59c2b7b62e1a3c97af4f1e20fca96547d7647810aa17ec17e9077a857f9",
+        "256f5cd8d6391da7e6851bbb9e4f41e5a7140c83663c3ac8c37fb9d36a626008",
+        "f316af19477b1075603e6991241bd8187f72c720fe785f160e932c601925bde2",
+        "66a0a587872fb18a6a50589637a4dba737d98653008b784e4ede1b4423edd208",
+        "3b797f68e41a944a5087547889cf12dcae923fd8dc6c7ccf5f9910893c944d6c"
+      ],
+      "venueEvidence": [
+        {
+          "seconds": 0,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 6.5,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 14,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 24,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 30.85,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 35.2,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 42,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 48.99,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 49,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 50.5,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 54,
+          "painted": 27816,
+          "nativeBounds": {
+            "left": 5181.898074074074,
+            "right": 5344.127703703703,
+            "top": 314.6518518518518,
+            "bottom": 619
+          }
+        },
+        {
+          "seconds": 57,
+          "painted": 64524,
+          "nativeBounds": {
+            "left": 5181.629037037037,
+            "right": 5559.717925925926,
+            "top": 314.6518518518518,
+            "bottom": 619
+          }
+        },
+        {
+          "seconds": 60,
+          "painted": 76152,
+          "nativeBounds": {
+            "left": 5181.36,
+            "right": 5627.826666666666,
+            "top": 314.6518518518518,
+            "bottom": 619
+          }
+        }
+      ],
+      "entranceGeometry": {
+        "left": {
+          "edges": {
+            "left": {
+              "coordinate": 1336,
+              "meanContrast": 93.4
+            },
+            "right": {
+              "coordinate": 1413,
+              "meanContrast": 74.5
+            },
+            "top": {
+              "coordinate": 521,
+              "meanContrast": 65.9
+            },
+            "bottom": {
+              "coordinate": 614,
+              "meanContrast": 48.4
+            },
+            "plaqueTop": {
+              "coordinate": 505,
+              "meanContrast": 40.2
+            }
+          },
+          "width": 77,
+          "height": 93,
+          "plaqueHeight": 16
+        },
+        "right": {
+          "edges": {
+            "left": {
+              "coordinate": 1454,
+              "meanContrast": 96.4
+            },
+            "right": {
+              "coordinate": 1532,
+              "meanContrast": 84.3
+            },
+            "top": {
+              "coordinate": 521,
+              "meanContrast": 65.9
+            },
+            "bottom": {
+              "coordinate": 619,
+              "meanContrast": 139
+            },
+            "plaqueTop": {
+              "coordinate": 505,
+              "meanContrast": 33.5
+            }
+          },
+          "width": 78,
+          "height": 98,
+          "plaqueHeight": 16
+        },
+        "match": {
+          "left": {
+            "width": 74,
+            "height": 94,
+            "meanError": 1.36
+          },
+          "right": {
+            "width": 74,
+            "height": 94,
+            "meanError": 1.26
+          },
+          "leftSign": {
+            "width": 76,
+            "height": 20,
+            "meanError": 7.56
+          },
+          "rightSign": {
+            "width": 76,
+            "height": 20,
+            "meanError": 8.95
+          }
+        },
+        "stone": [
+          [
+            167,
+            148,
+            130
+          ],
+          [
+            161,
+            140,
+            123
+          ]
+        ]
+      },
+      "arrival": {
+        "action": "walk",
+        "phase": "inside",
+        "depth": 0.44345516466172896,
+        "scale": 0.7584694396062399,
+        "frame": 9,
+        "x": 639.5436464088398,
+        "y": 401.3613271335044,
+        "door": {
+          "x": 639.5436464088398,
+          "y": 380.0165745856354,
+          "width": 55.193370165745854,
+          "height": 70.11049723756906
+        },
+        "floor": 422
+      },
+      "flyby": {
+        "chapterTime": 31.274999999998865,
+        "visible": {
+          "painted": 3711,
+          "left": 404,
+          "right": 583,
+          "top": 38,
+          "bottom": 95
+        },
+        "before": 0,
+        "after": 0
+      },
+      "missedSlide": {
+        "won": false,
+        "cleared": 1,
+        "hits": [
+          {
+            "cause": "The lights caught your hat. Slide under the hanging sign.",
+            "type": "high",
+            "sliding": false,
+            "time": 9.375000000000108
+          }
+        ]
+      },
+      "keptStorySave": true,
+      "pageErrors": []
+    },
+    {
+      "profile": {
+        "name": "mobile",
+        "width": 740,
+        "height": 360,
+        "runner": "trond"
+      },
+      "documentSha256": "18502467fb1ecef91c339e12e06710092b41dbab880428af2842231296f6f33f",
+      "textures": {
+        "runner": "a53911d52665cb2ec91449a6a2867c798c6bcf6f3159c5e15d683279e1cef477",
+        "flip": "4de3322dbc58772fc96cabcee3191baf832d4ec2280225dca11381f2b849ce29",
+        "board": "e56d40eaf58f728378f00970d6bc0e1f200dcd5fff1300f465f3d49a7c41af93"
+      },
+      "result": {
+        "hits": [],
+        "clearances": [
+          {
+            "label": "LOW OVERHEADS",
+            "textures": [
+              {
+                "width": 1032,
+                "height": 822
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              }
+            ],
+            "overlap": 0,
+            "riderPixels": 4028,
+            "polesOrDecorations": 0,
+            "paintedBeam": true,
+            "visualClearance": 26,
+            "physicsClearance": 19.055637692864366
+          },
+          {
+            "label": "LOW CLEARANCE",
+            "textures": [
+              {
+                "width": 1032,
+                "height": 822
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              }
+            ],
+            "overlap": 0,
+            "riderPixels": 3681,
+            "polesOrDecorations": 0,
+            "paintedBeam": true,
+            "visualClearance": 38,
+            "physicsClearance": 23.622556546698206
+          },
+          {
+            "label": "RIBBON CUTTING",
+            "textures": [
+              {
+                "width": 1032,
+                "height": 822
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              }
+            ],
+            "overlap": 0,
+            "riderPixels": 3681,
+            "polesOrDecorations": 0,
+            "paintedBeam": true,
+            "visualClearance": 32,
+            "physicsClearance": 18
+          },
+          {
+            "label": "LAST POST",
+            "textures": [
+              {
+                "width": 1032,
+                "height": 822
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              }
+            ],
+            "overlap": 0,
+            "riderPixels": 3681,
+            "polesOrDecorations": 0,
+            "paintedBeam": true,
+            "visualClearance": 39,
+            "physicsClearance": 24.724210714200012
+          },
+          {
+            "label": "JULEPOST",
+            "textures": [
+              {
+                "width": 1032,
+                "height": 822
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              },
+              {
+                "width": 32,
+                "height": 32
+              }
+            ],
+            "overlap": 0,
+            "riderPixels": 3681,
+            "polesOrDecorations": 0,
+            "paintedBeam": true,
+            "visualClearance": 32,
+            "physicsClearance": 18
+          }
+        ],
+        "quips": [
+          {
+            "text": "We value these at cost until someone opens them.",
+            "speaker": "GRETE",
+            "time": 5.508333333333397,
+            "cleared": 1,
+            "visible": true,
+            "fontPixels": 10
+          },
+          {
+            "text": "Facilities said they could lower our overheads.",
+            "speaker": "GRETE",
+            "time": 9.883333333333413,
+            "cleared": 2,
+            "visible": true,
+            "fontPixels": 10
+          },
+          {
+            "text": "Follow the quay around the fortress.",
+            "speaker": "GRETE",
+            "time": 14.016666666666511,
+            "cleared": 3,
+            "visible": true,
+            "fontPixels": 10
+          },
+          {
+            "text": "A steady route is still a strategy.",
+            "speaker": "GRETE",
+            "time": 16.216666666666388,
+            "cleared": 3,
+            "visible": true,
+            "fontPixels": 10
+          },
+          {
+            "text": "The staff sock options vest in pairs.",
+            "speaker": "GRETE",
+            "time": 19.208333333332885,
+            "cleared": 4,
+            "visible": true,
+            "fontPixels": 10
+          },
+          {
+            "text": "Turn inland at the twin towers.",
+            "speaker": "GRETE",
+            "time": 28.008333333332384,
+            "cleared": 5,
+            "visible": true,
+            "fontPixels": 10
+          },
+          {
+            "text": "Keep the receipt. Even good presents have returns.",
+            "speaker": "GRETE",
+            "time": 31.508333333332185,
+            "cleared": 6,
+            "visible": true,
+            "fontPixels": 10
+          },
+          {
+            "text": "The upper route is open for the Santa rally.",
+            "speaker": "GRETE",
+            "time": 40.008333333331706,
+            "cleared": 7,
+            "visible": true,
+            "fontPixels": 10
+          },
+          {
+            "text": "One sleigh is a very small sample for a rally.",
+            "speaker": "GRETE",
+            "time": 43.908333333331484,
+            "cleared": 8,
+            "visible": true,
+            "fontPixels": 10
+          },
+          {
+            "text": "Bankplassen 2. Look for the light in the doorway.",
+            "speaker": "GRETE",
+            "time": 49.008333333331194,
+            "cleared": 9,
+            "visible": true,
+            "fontPixels": 10
+          },
+          {
+            "text": "The gingerbread audit is one biscuit short. Again.",
+            "speaker": "GRETE",
+            "time": 52.008333333331024,
+            "cleared": 10,
+            "visible": true,
+            "fontPixels": 10
+          }
+        ],
+        "jumps": 6,
+        "slides": 5,
+        "supported": true,
+        "actualJump": true,
+        "actualSlide": true,
+        "double": true,
+        "triple": true,
+        "actors": [
+          "run",
+          "walk"
+        ],
+        "obstacles": 11,
+        "won": true,
+        "cleared": 11,
+        "time": 60.00833333333057,
+        "text": "BANKPLASSEN · CHRISTMAS EVE\nGod jul!\nMain menu\n→\nRetry chapter ↻"
+      },
+      "samples": [
+        {
+          "dead": false,
+          "cause": "",
+          "time": 6.5750000000001165,
+          "performance": {
+            "samples": 120,
+            "fps": 59.5,
+            "frameP95Ms": 16.7,
+            "cpuP95Ms": 3.1,
+            "physicsHz": 120,
+            "pixelRatio": 1,
+            "pixelRatioCap": 2.25,
+            "mobileZoom": 1.071,
+            "worldWidth": 1036,
+            "worldHeight": 504,
+            "renderer": "district-canvas"
+          }
+        },
+        {
+          "dead": false,
+          "cause": "",
+          "time": 35.224999999998644,
+          "performance": {
+            "samples": 120,
+            "fps": 60,
+            "frameP95Ms": 16.8,
+            "cpuP95Ms": 5.4,
+            "physicsHz": 120,
+            "pixelRatio": 1,
+            "pixelRatioCap": 2.25,
+            "mobileZoom": 1.071,
+            "worldWidth": 1036,
+            "worldHeight": 504,
+            "renderer": "district-canvas"
+          }
+        },
+        {
+          "dead": false,
+          "cause": "",
+          "time": 54.00833333333091,
+          "performance": {
+            "samples": 120,
+            "fps": 60,
+            "frameP95Ms": 16.7,
+            "cpuP95Ms": 4.6,
+            "physicsHz": 120,
+            "pixelRatio": 1,
+            "pixelRatioCap": 2.25,
+            "mobileZoom": 1.071,
+            "worldWidth": 1036,
+            "worldHeight": 504,
+            "renderer": "district-canvas"
+          }
+        }
+      ],
+      "snow": {
+        "renderer": "district-canvas",
+        "flakes": 240,
+        "skylineWeatherIncluded": true,
+        "quarters": [
+          257,
+          167,
+          156,
+          85
+        ],
+        "litFraction": 0.006418918918918919,
+        "reducedMotionStopsLive": true
+      },
+      "touchPassage": {
+        "sliding": true,
+        "dead": false,
+        "time": 9.416666666666773
+      },
+      "panelSweep": {
+        "samples": 601,
+        "paintedTiles": 6,
+        "joins": 5,
+        "largestGap": 0,
+        "maxVerticalDrift": 0
+      },
+      "panoramaSha256": [
+        "592f1367df93607f2bfe1ee9e4f0a1c9e73f32f666e7b324d6d5be28f71099fa",
+        "f315b59c2b7b62e1a3c97af4f1e20fca96547d7647810aa17ec17e9077a857f9",
+        "256f5cd8d6391da7e6851bbb9e4f41e5a7140c83663c3ac8c37fb9d36a626008",
+        "f316af19477b1075603e6991241bd8187f72c720fe785f160e932c601925bde2",
+        "66a0a587872fb18a6a50589637a4dba737d98653008b784e4ede1b4423edd208",
+        "3b797f68e41a944a5087547889cf12dcae923fd8dc6c7ccf5f9910893c944d6c"
+      ],
+      "venueEvidence": [
+        {
+          "seconds": 0,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 6.5,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 14,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 24,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 30.85,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 35.2,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 42,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 48.99,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 49,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 50.5,
+          "painted": 0,
+          "nativeBounds": null
+        },
+        {
+          "seconds": 54,
+          "painted": 32376,
+          "nativeBounds": {
+            "left": 5182.223682539683,
+            "right": 5399.136380952382,
+            "top": 314.4603174603174,
+            "bottom": 619
+          }
+        },
+        {
+          "seconds": 57,
+          "painted": 64113,
+          "nativeBounds": {
+            "left": 5182.366444444445,
+            "right": 5613.318825396826,
+            "top": 314.4603174603174,
+            "bottom": 619
+          }
+        },
+        {
+          "seconds": 60,
+          "painted": 66243,
+          "nativeBounds": {
+            "left": 5182.509206349207,
+            "right": 5627.826666666667,
+            "top": 314.4603174603174,
+            "bottom": 619
+          }
+        }
+      ],
+      "entranceGeometry": {
+        "left": {
+          "edges": {
+            "left": {
+              "coordinate": 1336,
+              "meanContrast": 93.4
+            },
+            "right": {
+              "coordinate": 1413,
+              "meanContrast": 74.5
+            },
+            "top": {
+              "coordinate": 521,
+              "meanContrast": 65.9
+            },
+            "bottom": {
+              "coordinate": 614,
+              "meanContrast": 48.4
+            },
+            "plaqueTop": {
+              "coordinate": 505,
+              "meanContrast": 40.2
+            }
+          },
+          "width": 77,
+          "height": 93,
+          "plaqueHeight": 16
+        },
+        "right": {
+          "edges": {
+            "left": {
+              "coordinate": 1454,
+              "meanContrast": 96.4
+            },
+            "right": {
+              "coordinate": 1532,
+              "meanContrast": 84.3
+            },
+            "top": {
+              "coordinate": 521,
+              "meanContrast": 65.9
+            },
+            "bottom": {
+              "coordinate": 619,
+              "meanContrast": 139
+            },
+            "plaqueTop": {
+              "coordinate": 505,
+              "meanContrast": 33.5
+            }
+          },
+          "width": 78,
+          "height": 98,
+          "plaqueHeight": 16
+        },
+        "match": {
+          "left": {
+            "width": 74,
+            "height": 94,
+            "meanError": 1.36
+          },
+          "right": {
+            "width": 74,
+            "height": 94,
+            "meanError": 1.26
+          },
+          "leftSign": {
+            "width": 76,
+            "height": 20,
+            "meanError": 7.56
+          },
+          "rightSign": {
+            "width": 76,
+            "height": 20,
+            "meanError": 8.95
+          }
+        },
+        "stone": [
+          [
+            167,
+            148,
+            131
+          ],
+          [
+            161,
+            140,
+            123
+          ]
+        ]
+      },
+      "arrival": {
+        "action": "walk",
+        "phase": "inside",
+        "depth": 0.45613689968078763,
+        "scale": 0.7347242251270628,
+        "frame": 9,
+        "x": 700.5074033149167,
+        "y": 401.00041477417653,
+        "door": {
+          "x": 700.5074033149167,
+          "y": 380.2154696132597,
+          "width": 51.51381215469613,
+          "height": 65.43646408839778
+        },
+        "floor": 422
+      },
+      "missedSlide": {
+        "won": false,
+        "cleared": 1,
+        "hits": [
+          {
+            "cause": "The lights caught your hat. Slide under the hanging sign.",
+            "type": "high",
+            "sliding": false,
+            "time": 9.375000000000108
+          }
+        ]
+      },
+      "keptStorySave": true,
+      "pageErrors": []
+    }
+  ]
+}
