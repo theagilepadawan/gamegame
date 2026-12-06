@@ -2,6 +2,10 @@
 
 [Title playback and controls](../release/Oslo-v131-title-browser.json) · [Bankplassen arrival and complete course](../release/Oslo-v131-course-browser.json) · [Entrance recording](../release/Oslo-v131-arrival.mp4)
 
+The Christmas title has no subtitle. The victory screen shows **Bankplassen · Christmas Eve** and **God jul!**. A collision still shows the relevant obstacle advice. In a 960 × 540 game viewport, the renderer centers the rear walk on the left entrance at x=639.54. The boots cross the sill at y=380.02 and the cap clears the lintel by five game units. Nicolai stays fully visible until the bronze doors cover him. The 8.7-second silent recording uses the released standalone HTML.
+
+Run `node tests/christmas-physics.mjs` to check the six supporting-foot contacts, doorway alignment, clearance and door timing. The four playthroughs cover two viewport widths, street and balcony routes, and grounded and late-jump arrivals. The standard New York entrance, handheld entrance, Endless difficulty and standalone checks also passed.
+
 ## Version 1.30 — Winter at Bankplassen
 
 The [winter release verification](verification-v130.md) covers the title, the sleigh, the street population, soundtrack and office arrival.
