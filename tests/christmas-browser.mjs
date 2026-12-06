@@ -45,7 +45,7 @@ function attachDriver({slideUnder = true, touchFirstArch = false} = {}) {
   const firstArch = run.obstacles.find(o => o.type === 'high');
   let chainJumps = 0, doubleJump = 0;
   const stats = window.osloProbe = {
-    hits: [], clearances: [], quips: [], jumps: 0, slides: 0, supported: false, actualJump: false,
+    hits: [], clearances: [], jumps: 0, slides: 0, supported: false, actualJump: false,
     actualSlide: false, double: false, triple: false, actors: [], obstacles: run.obstacles.length,
   };
   function key(code, down) {
@@ -54,15 +54,6 @@ function attachDriver({slideUnder = true, touchFirstArch = false} = {}) {
     window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {code, bubbles: true}));
   }
   const scanned = new Set(), slides = new Set();
-  const ticker = document.querySelector('#ticker-text');
-  const observer = new MutationObserver(() => {
-    if (q !== run || run.won || run.dead) return observer.disconnect();
-    const box = ticker.getBoundingClientRect(), style = getComputedStyle(ticker);
-    stats.quips.push({text: ticker.textContent, speaker: document.querySelector('#ticker > span').textContent.trim(), time: run.chapterTime, cleared: run.cleared,
-      visible: box.width > 0 && box.height > 0 && box.y < innerHeight && box.bottom > 0 && style.visibility !== 'hidden',
-      fontPixels: parseFloat(style.fontSize)});
-  });
-  observer.observe(ticker, {childList: true, subtree: true, characterData: true});
   run.hit = function (cause) {
     const body = this.bodyBox();
     const hazard = this.obstacles.find(o => Pe(body, LR_HAZARDS.body(o, this.x)));
@@ -456,10 +447,22 @@ async function play(profile) {
     const samples = [];
     const checkpoint = async (seconds, name) => {
       await page.waitForFunction(t => q.dead || q.chapterTime >= t, seconds, {polling: 100});
-      const state = await page.evaluate(() => ({
-        dead: q.dead, cause: q.cause, time: q.chapterTime, performance: longRun.performance,
-      }));
+      const state = await page.evaluate(() => {
+        const stage = document.querySelector('.stage').getBoundingClientRect();
+        const track = document.querySelector('.chapter-track').getBoundingClientRect();
+        const fill = document.querySelector('#chapter-progress').getBoundingClientRect();
+        const ticker = document.querySelector('#ticker');
+        return {dead: q.dead, cause: q.cause, time: q.chapterTime, performance: longRun.performance,
+          tickerHidden: !ticker.getClientRects().length, tickerText: ticker.textContent.trim(),
+          centeredBy: track.left + track.width / 2 - (stage.left + stage.width / 2),
+          bottomGap: stage.bottom - track.bottom, progress: fill.width / track.width, expectedProgress: q.chapterProgress};
+      });
       assert.equal(state.dead, false, JSON.stringify(state));
+      assert.ok(state.tickerHidden && !state.tickerText, 'The seasonal HUD has no quote strip or text');
+      assert.ok(Math.abs(state.centeredBy) <= 1 && state.bottomGap >= 0 && state.bottomGap <= profile.height * .09,
+        'The chapter bar is centered at the bottom of the stage');
+      assert.ok(Math.abs(state.progress - state.expectedProgress) < .015 && state.progress > (samples.at(-1)?.progress ?? 0),
+        'The visible progress bar advances with the Christmas chapter');
       samples.push(state);
       if (name) await page.screenshot({path: output + '/' + shotName(name)});
       console.log(profile.name, state.time.toFixed(2), 'seconds', state.performance);
@@ -553,10 +556,6 @@ async function play(profile) {
       assert.equal(c.polesOrDecorations, 0, c.label + ' paints into the underpass');
       assert.equal(c.overlap, 0, c.label + ' blocks the Santa slide silhouette');
       assert.ok(c.visualClearance > 2 && c.physicsClearance > 0, JSON.stringify(c));
-    }
-    for (const [i, text] of ['We value these at cost until someone opens them.', 'Facilities said they could lower our overheads.'].entries()) {
-      const quip = result.quips.find(item => item.text.includes(text));
-      assert.ok(quip?.visible && quip.speaker === 'GRETE' && quip.fontPixels >= 10 && quip.cleared === i + 1, 'Readable commentary after the relevant clear: ' + text);
     }
     assert.ok(result.double && result.triple, 'Exercised both airborne rotation animations');
     assert.ok(result.actualJump && result.actualSlide, 'Crossed hurdles airborne and garlands sliding');

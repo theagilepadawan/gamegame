@@ -922,31 +922,13 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 .film-controls button[hidden]{display:none}
 @media(max-height:440px){.film-frame{width:min(1050px,100%);padding-top:12px;padding-bottom:8px;gap:8px}.film-frame video{max-height:calc(100dvh - 72px)}.film-controls p{font-size:12px}.film-controls button{min-height:36px}}
 
-/* Grete's delivery updates sit in the retaining wall below the running lane. */
-.stage.playing[data-location="oslo"] #ticker {
-  left: 50%; right: auto; transform: translateX(-50%);
-  width: max-content; max-width: min(84%, 600px); box-sizing: border-box;
-  bottom: max(10px, env(safe-area-inset-bottom)); padding: 6px 12px;
-  gap: 8px; border-radius: 5px; background: #102132e8; color: #fff4e1;
-}
-.stage[data-location="oslo"] #ticker > span {
-  display: inline-flex; flex: none; color: #f1d2a3;
-  font-size: 9px; line-height: 1; letter-spacing: .12em;
-  padding-right: 8px; border-right: 1px solid #e6c59866;
-}
-.stage[data-location="oslo"] #ticker > span::before { display: none; }
-.stage[data-location="oslo"] #ticker-text {
-  color: #fff5e6; font-size: clamp(10px, 1vw, 14px);
-  line-height: 1.25; white-space: normal; text-align: left;
-}
-@media (max-height: 560px) {
-  .stage.playing[data-location="oslo"] #ticker {
-    max-width: 64%; bottom: max(3px, env(safe-area-inset-bottom));
-    padding: 3px 7px; gap: 5px;
-  }
-  .stage[data-location="oslo"] #ticker > span { font-size: 7px; padding-right: 5px; }
-}
+.stage[data-location="oslo"] #ticker,
 .stage[data-play-mode="oslo"]:not(.playing) #ticker { display: none; }
+.stage.playing[data-location="oslo"] .chapter-strip {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(12px, 3.5%, env(safe-area-inset-bottom));
+}
 .stage[data-play-mode="oslo"]:not(.playing) .now-playing {
   top: max(64px, calc(env(safe-area-inset-top) + 52px)); bottom: auto;
 }
@@ -1005,6 +987,9 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 [data-play-mode="oslo"] #intro #chapter-description,
 .stage[data-location="oslo"] #results :is(#cause, #result-detail):empty { display: none; }
 .stage[data-location="oslo"] #result-heading:lang(nb) { white-space: nowrap; }
+.stage[data-location="oslo"] #results[data-primary="home"] .result-actions {
+  margin-block-start: clamp(26px, 5vh, 46px);
+}
 [data-play-mode="oslo"] #intro .mode-switch { margin: clamp(16px,3vh,30px) 0 18px; gap: 5px; }
 [data-play-mode="oslo"] #intro .mode-switch button {
   min-height: 30px; padding: 5px 13px; background: #112337c9; font-size: 11px;

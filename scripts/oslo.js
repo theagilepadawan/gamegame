@@ -52,16 +52,6 @@
       return 422 - height * (1 - Math.cos(2 * Math.PI * (seconds - start) / (end-start))) / 2;
     return 422;
   }
-  // Grete sends the note after the runner clears its parcel or sign.
-  const deliveryNotes = {
-    "UNREALISED GIFTS": "We value these at cost until someone opens them.",
-    "LOW OVERHEADS": "Facilities said they could lower our overheads.",
-    "SOCK OPTIONS": "The staff sock options vest in pairs.",
-    "GIFT EXCHANGE": "Keep the receipt. Even good presents have returns.",
-    "SANTA RALLY": "One sleigh is a very small sample for a rally.",
-    "FINAL AUDIT": "The gingerbread audit is one biscuit short. Again."
-  };
-
   function prepare(run) {
     const at = s => run.x + s * speed;
     const ground = x => terrain(x - run.x);
@@ -75,7 +65,7 @@
       const w = type === "low" ? 77 : 134, x = at(second);
       const base = Math.min(ground(x), ground(x + w));
       const h = run.hazard(type,x,w,base);
-      Object.assign(h,{label,style,deliveryNote:deliveryNotes[label],artDistrict:"oslo",h:type === "low" ? 49 : 36,
+      Object.assign(h,{label,style,artDistrict:"oslo",h:type === "low" ? 49 : 36,
         groundSlope: type === "low" ? (ground(x+w)-ground(x))/w : 0});
       if (motion) h.guidance = {base, phase:.45, period:3.5, travel:8, shape:"sine"};
     }

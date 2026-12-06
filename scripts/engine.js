@@ -422,10 +422,7 @@ var LR_HAZARDS = (() => {
   }
   function cause(h) {if(h.artDistrict === "oslo") return h.type === "high" ? "The lights caught your hat. Slide under the hanging sign." : "A trolley full of presents. Jump over the parcels."; return lines[h.label]||(h.type==="high"?"A lower ceiling than the forecast suggested.":"The market priced in your landing.");}
   function cleared(q,h) {
-    if (h.artDistrict === "oslo") {
-      if (h.deliveryNote) q.emit("propQuip", {line: h.deliveryNote});
-      return;
-    }
+    if (h.artDistrict === "oslo") return;
     if(!lines[h.label]||q.time-(q.lastPropQuip??-20)<9||q.flight||q.contrarian)return;
     q.lastPropQuip=q.time;q.emit("propQuip",{line:lines[h.label]});
   }
@@ -22505,13 +22502,6 @@ Ot.oslo = {
   next: null
 };
 let beforeOslo = null, osloLoadFailed = false;
-const osloTicker = {
-  bjorvika: "The tag says “Do not open before quarter-end.”",
-  akershus: "Follow the quay around the fortress.",
-  cityhall: "Turn inland at the twin towers.",
-  "santa-rally": "The upper route is open for the Santa rally.",
-  bankplassen: "Bankplassen 2. Look for the light in the doorway."
-};
 try {
   let e24 = localStorage.getItem("nyc.district");
   Object.hasOwn(Ot, e24) && (!window.LR_CH || LR_CH.unlocked(e24)) && (at = e24);
@@ -22709,7 +22699,7 @@ function mD() {
   window.LR_FINISH?.begin(q, PA);
   window.LR_MUSIC?.page("arrival");
   m("#touch-controls").classList.add("hidden");
-  if (De(), ni = 0, m("#event").classList.remove("show"), m("#ticker-text").textContent = q.districtId === "oslo" ? q.district.finish : q.districtId === "park" ? "The best returns sometimes come with a view." : q.districtId === "midtown" ? "Built for the long run." : "Hype is temporary. The horizon is long.", CA(523, 0.55, "sine", 0.03), CA(784, 0.7, "sine", 0.02), CA(1046, 0.85, "sine", 0.012), !gA) for (let e24 = 0; e24 < 30; e24++) bt.push({ x: q.x + (Math.random() - 0.5) * 110, y: q.y - 105 - Math.random() * 85, vx: (Math.random() - 0.5) * 120, vy: -45 - Math.random() * 150, life: 0.8 + Math.random() * 0.5, color: ["#eac98a", "#9fdec8", "#fff0c5"][e24 % 3], size: 3 });
+  if (De(), ni = 0, m("#event").classList.remove("show"), m("#ticker-text").textContent = q.districtId === "oslo" ? "" : q.districtId === "park" ? "The best returns sometimes come with a view." : q.districtId === "midtown" ? "Built for the long run." : "Hype is temporary. The horizon is long.", CA(523, 0.55, "sine", 0.03), CA(784, 0.7, "sine", 0.02), CA(1046, 0.85, "sine", 0.012), !gA) for (let e24 = 0; e24 < 30; e24++) bt.push({ x: q.x + (Math.random() - 0.5) * 110, y: q.y - 105 - Math.random() * 85, vx: (Math.random() - 0.5) * 120, vy: -45 - Math.random() * 150, life: 0.8 + Math.random() * 0.5, color: ["#eac98a", "#9fdec8", "#fff0c5"][e24 % 3], size: 3 });
 }
 async function qu() {
   try {
@@ -22757,7 +22747,7 @@ function Ko(e24 = zA, A = {}) {
   window.LR_OSLO_TITLE.setActive(false);
   m("#rotate .eyebrow").textContent = at === "oslo" ? "CHRISTMAS IN OSLO" : "NEW YORK NEEDS A LITTLE ROOM";
   mt.dataset.playMode = e24;
-  m("#ticker > span").textContent = at === "oslo" ? "GRETE" : "THE NOISE";
+  m("#ticker > span").textContent = at === "oslo" ? "" : "THE NOISE";
   window.LR_MUSIC?.page("run");
   gg.matches && qu(), vD(), De();
   // Story is an authored journey; only Endless offers changeable worlds.
@@ -22766,7 +22756,7 @@ function Ko(e24 = zA, A = {}) {
   for (let r of ["#intro", "#home-caption", "#results", "#pause-screen"]) m(r).classList.add("hidden");
   window.LR_CINEMA?.prepare(q);
   for (let r of ["#live-hud", "#pause", "#touch-controls"]) m(r).classList.remove("hidden");
-  m("#district").textContent = Ot[q.districtId || "opening"].place, m("#pause").textContent = "\u2161", m("#pause").setAttribute("aria-label", "Pause"), m("#event").classList.remove("show", "hidden"), m("#next-chapter").classList.add("hidden"), m("#ticker-text").textContent = q.districtId === "oslo" ? "Jump the trolleys and slide under the Christmas lights." : q.districtId === "park" ? "A long horizon leaves room for a walk in the park." : q.districtId === "midtown" ? "The growth outlook is under construction." : "Markets react to markets reacting.", Vu(), ht.focus({ preventScroll: true }), CA(392, 0.09), setTimeout(() => CA(587, 0.13), 100);
+  m("#district").textContent = Ot[q.districtId || "opening"].place, m("#pause").textContent = "\u2161", m("#pause").setAttribute("aria-label", "Pause"), m("#event").classList.remove("show", "hidden"), m("#next-chapter").classList.add("hidden"), m("#ticker-text").textContent = q.districtId === "oslo" ? "" : q.districtId === "park" ? "A long horizon leaves room for a walk in the park." : q.districtId === "midtown" ? "The growth outlook is under construction." : "Markets react to markets reacting.", Vu(), ht.focus({ preventScroll: true }), CA(392, 0.09), setTimeout(() => CA(587, 0.13), 100);
   // Portrait may immediately pause the run. Apply that state after showing the run UI.
   fQ();
 }
@@ -22968,8 +22958,15 @@ function Lt(e24, A, t, i = 9, r = false) {
 var YD = { opening: ["OPENING BELL", "A long horizon starts with one good step."], bull: ["BULL RUN", "There is room at the top."], recovery: ["THE LONG VIEW", "Not every opportunity needs chasing."], selloff: ["COMPOUNDING", "Growth on growth. Keep your footing."], launch: ["IPO ROADSHOW", "Your next allocation comes with engines."], ipo: ["IPO HYPE MACHINE", "Keep your head. Watch the pressure."], landing: ["NEXT STOP: UPTOWN", "Take the 6. Keep the long view."] };
 function FD() {
   for (let e24 of q.events) {
-    if (q.districtId === "oslo" && e24.type === "chapter" && osloTicker[e24.id]) m("#ticker-text").textContent = osloTicker[e24.id];
-    if (q.districtId && ut.react(e24, q), $A.react(e24, q), e24.type === "routeChoice" && (Ge("YOUR ROUTE", e24.label, 1.5), m("#ticker-text").textContent = e24.id === "high" ? "Conviction comes with a little more altitude." : "A steady route is still a strategy."), e24.type === "setpiece" && (m("#ticker-text").textContent = q.districtId === "oslo" ? "The upper route is open for the Santa rally." : q.districtId === "park" ? "One well-placed step at a time." : "Infrastructure requires a hands-on approach."), e24.type === "chapter" && q.districtId && (m("#district").textContent = Ot[q.districtId].place), e24.type === "chapter" && !q.districtId) {
+    if (q.districtId) ut.react(e24, q);
+    $A.react(e24, q);
+    if (e24.type === "routeChoice") {
+      Ge("YOUR ROUTE", e24.label, 1.5);
+      if (q.districtId !== "oslo") m("#ticker-text").textContent = e24.id === "high" ? "Conviction comes with a little more altitude." : "A steady route is still a strategy.";
+    }
+    if (e24.type === "setpiece" && q.districtId !== "oslo") m("#ticker-text").textContent = q.districtId === "park" ? "One well-placed step at a time." : "Infrastructure requires a hands-on approach.";
+    if (e24.type === "chapter" && q.districtId) m("#district").textContent = Ot[q.districtId].place;
+    if (e24.type === "chapter" && !q.districtId) {
       let A = YD[e24.id] || [e24.name, ""];
       e24.id !== "ipo" && Ge(A[0], A[1], 2.3), m("#district").textContent = A[0], m("#ticker-text").textContent = { bull: "Past performance has built quite a staircase.", selloff: "Liquidity is suddenly everyone\u2019s favourite word.", launch: "The valuation has requested clearance for take-off.", ipo: "The prospectus did mention a long runway." }[e24.id] || "Markets react to markets reacting.";
     }
