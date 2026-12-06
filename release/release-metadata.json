@@ -1,12 +1,24 @@
 {
-  "version": "1.27.0",
-  "archive": "/workspace/nbim-arcade/release/The-Long-Run-NBIM.zip",
-  "bytes": 54982396,
-  "sha256": "7f88d370d6cb7948338b26e85306cc466d6205e090e6abceea3b1175f78522d6",
-  "htmlBytes": 73827607,
-  "htmlSha256": "c4230ade05656297466872812b225130e9de215f18b83ce5f5bda734e9e33f91",
+  "version": "1.28.0",
+  "archive": "release/The-Long-Run-NBIM.zip",
+  "bytes": 58481885,
+  "sha256": "5de1234af8ffaa307a706604a4e075552ea7eda21a79956102356df264ad846e",
+  "htmlBytes": 78460611,
+  "htmlSha256": "44dab6f6d0047a86f3b5e163dcc4c639dba968d097a916e1cf86f6774dcb4ab7",
   "crcVerified": true,
   "htmlByteIdentical": true,
+  "sourceArchives": [
+    {
+      "filename": "The-Long-Run-Cutscene-Handoff.zip",
+      "bytes": 99639270,
+      "sha256": "5fcc11b4058b2ee3489051981e30c443f2a819b703e14c9ef019b6676c3d00da"
+    },
+    {
+      "filename": "Oslo-v128-Masters.zip",
+      "bytes": 13266682,
+      "sha256": "c1d3c53195a7abf966349f15f3973aebc944f23ff36634e4751c24945af8a67a"
+    }
+  ],
   "checksums": [
     "The-Long-Run-NBIM.html",
     "The-Long-Run-NBIM.zip",
@@ -14,8 +26,13 @@
     "City-Asset-Choices.png",
     "Park-Asset-Choices.png",
     "The-Long-Run-Cutscene-Handoff.zip",
-    "Endless-v127-double-jump.png",
-    "Endless-v127-grand-jump.png"
+    "Oslo-v128-Masters.zip",
+    "Oslo-v128-bankplassen.png",
+    "Oslo-v128-browser.json",
+    "Oslo-v128-city-hall.png",
+    "Oslo-v128-mobile.png",
+    "Oslo-v128-opera-run.mp4",
+    "Oslo-v128-opera.png"
   ],
   "omitted": []
 }
