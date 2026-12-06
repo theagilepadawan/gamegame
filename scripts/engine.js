@@ -1172,6 +1172,7 @@ var Wo = class {
 var ko = class {
   constructor(A) {
     this.autoplayBlocked = false;
+    this.homeTrack = "title";
     this.enabled = true, this.musicVolume = 0.72, this.fxVolume = 0.75, this.scene = "home", this.clips = {}, this.clipSources = {}, this.musicTracks = {}, this.musicSources = {}, this.musicFaders = {}, this.musicLevels = {}, this.handoffTimer = null, this.handoffGeneration = 0, this.activeMusic = null, this.musicEnded = false, this.activeClip = null, this.ducked = false, this.ctx = null, this.error = null, this.track = new Audio(A), this.track.loop = true, this.track.preload = "metadata", this.track.playbackRate = 1, this.track.addEventListener("error", () => {
       this.error = "The soundtrack could not be decoded by this browser.";
     });
@@ -1212,7 +1213,7 @@ var ko = class {
     for (let [r, o] of Object.entries(this.clips)) o.volume = this.clipSources[r] ? 1 : this.enabled ? this.fxVolume : 0;
   }
   get playing() {
-    return this.scene === "playing" || this.scene === "results" || (this.scene === "cutscene" && !document.hidden) || (this.scene === "home" && this.activeMusic === "title" && !document.hidden);
+    return this.scene === "playing" || this.scene === "results" || (this.scene === "cutscene" && !document.hidden) || (this.scene === "home" && this.activeMusic === this.homeTrack && !document.hidden);
   }
   wantedMusic(A) {
     return !this.musicHolds?.size && this.enabled && this.playing && (this.activeMusic ? !this.musicEnded && A === this.musicTracks[this.activeMusic] : A === this.track);
@@ -1354,16 +1355,16 @@ var ko = class {
   home() {
     if (!this.enabled || document.hidden || this.musicHolds?.size) return;
     this.scene = "home";
-    if (this.activeMusic === "title") {
-      if (this.musicTracks.title.paused || this.ctx && this.ctx.state !== "running" || !this.ctx && navigator.userActivation?.hasBeenActive) {
+    if (this.activeMusic === this.homeTrack) {
+      if (this.musicTracks[this.homeTrack].paused || this.ctx && this.ctx.state !== "running" || !this.ctx && navigator.userActivation?.hasBeenActive) {
         this.init(); this.apply(); this.syncMusic();
       }
       return;
     }
     this.stopClips();
-    this.startMusic("title");
+    this.startMusic(this.homeTrack);
     // A gentle entrance, with the user's music slider still in control.
-    const fader = this.musicFaders.title;
+    const fader = this.musicFaders[this.homeTrack];
     if (fader) {
       const now = this.ctx.currentTime;
       fader.gain.cancelScheduledValues(now);
@@ -22529,6 +22530,7 @@ SA.registerClip("mission-alert", "assets/story-v121/central-park-alert.mp3");
 SA.registerClip("gdl-ring", "assets/briefing-v125/gdl-ring.mp3");
 SA.registerMusic("contrarian", "assets/original-39.mp3", { gain: 0.79 });
 SA.registerMusic("title", "assets/audio/title-mellow-lounge.mp3", { gain: 0.72, loop: true });
+SA.registerMusic("oslo-title", "assets/audio/jingle-jamboree.mp3", { gain: 0.72, loop: true });
 SA.registerMusic("gift", "assets/cutscenes-v120/a-change-of-pace.mp3", { gain: 0.82 });
 window.LR_MUSIC?.attach(SA);
 var Kt = 0, hu = 0.62, UD = 0.65, gu = 0, Bu = 0, bt = [], Ht = [], IQ = 0, rr = 1, tr = 1, Xt = 0, _t = -1, ze = [], ni = -1, rg = 0, hQ = -1, Co = 0, Vo = 2.25, $t = /* @__PURE__ */ new Set(), ai = /* @__PURE__ */ new Set(), og = /* @__PURE__ */ new Set(), gg = matchMedia("(pointer:coarse)"), motionPreference = matchMedia("(prefers-reduced-motion: reduce)"), gA = motionPreference.matches, lu = { get(e24) {
@@ -22640,6 +22642,13 @@ for (let e24 of document.querySelectorAll("[data-character]")) e24.onclick = () 
 function Eg() {
   if (zA === "endless" && window.LR_CH && !LR_CH.endlessUnlocked()) zA = "chapter";
   mt.dataset.playMode = zA;
+  if (b === "home") {
+    const track = zA === "oslo" ? "oslo-title" : "title";
+    if (SA.homeTrack !== track) {
+      SA.homeTrack = track;
+      if (!m("#splash")) SA.home();
+    }
+  }
   window.LR_OSLO_TITLE.setActive(b === "home" && zA === "oslo");
   window.LR_CH && (LR_CH.unlocked(at) || (at = "opening"), LR_CH.paint());
   LRS();

@@ -1,7 +1,17 @@
+# Sound and edit notes
+
+## Christmas in Oslo
+
+The holiday title plays **Jingle Jamboree** and the course plays **Winter Level Chorus**. Both original MP3 files are credited to `michael.nesodden` in their ID3 tags. They retain their stereo 48 kHz recordings and embedded metadata.
+
+| Recording | Source in the game directory | Duration | SHA-256 |
+|---|---|---:|---|
+| Jingle Jamboree | `assets/audio/jingle-jamboree.mp3` | 137.232 s | `4ad8003c0949469d2eee759084fc6e21784576e545e90c5e22e233d11c63ff36` |
+| Winter Level Chorus | `assets/audio/winter-level-chorus.mp3` | 77.832 s | `2a32d5ebfeefb6a8ab56d4b89a85a5f8ea4ad921d78b7fd124d21f01135378f9` |
+
+Santa's greeting plays the original Nicolai laugh in `game/assets/original-38.mp3`. Its playback code is in `game/scripts/oslo-greeting-audio.js`.
+
 > Version 1.25: the opening comms pauses every music track using the briefing
-
-The Oslo delivery plays the supplied `game/assets/audio/winter-level-chorus.mp3` (77.832 seconds, stereo, 48 kHz). The original recording is preserved byte for byte. Its SHA-256 is `2a32d5ebfeefb6a8ab56d4b89a85a5f8ea4ad921d78b7fd124d21f01135378f9`. The title greeting uses the existing Nicolai laugh in `game/assets/original-38.mp3`; `game/scripts/oslo-greeting-audio.js` handles its playback.
-
 > music hold. Keep effects enabled so the first Nicolai reply can play the
 > supplied alert. Release the hold on complete, Skip, cancel or pagehide; do not
 > persist this temporary hold as the user's mute preference.
@@ -14,7 +24,6 @@ Grete Direct Line during the ring. Natural connection follows at 4.4 seconds;
 Answer connects early and stops the ring. Hidden tabs pause both audio and
 the animation. The first Nicolai reply still owns the separate reaction cue.
 
-# Sound and edit notes
 
 The audio sources are stored byte for byte in `game/assets/` and linked from `references/audio/INDEX.md`, without duplicate MP3 copies. The following durations were measured with `ffprobe`; they are source-file durations, not proposed cutscene edit lengths.
 

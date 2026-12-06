@@ -4,7 +4,7 @@
   "use strict";
   // Display titles supplied by the user. Audio files and playback stay intact.
   const titles = {title: "Why talking to people is a superpower x Mellow Lounge",
-    main: "Downtown Good Company", midtown: "Good Company Never Dies",
+    "oslo-title": "Jingle Jamboree", main: "Downtown Good Company", midtown: "Good Company Never Dies",
     park: "Diversified Ballad", oslo: "Winter Level Chorus", contrarian: "Good ol’ Company", gift: "A change of pace"};
   let mixer, timer, revision = 0, shown = "", current = "";
   const card = document.createElement("div");

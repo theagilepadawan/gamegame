@@ -54,6 +54,31 @@ async function open(page, url, mode) {
   if (mode === 'oslo') await page.locator('.oslo-cover[data-ready="true"]').waitFor({state: 'visible'});
 }
 
+const recordings = {
+  'oslo-title': '4ad8003c0949469d2eee759084fc6e21784576e545e90c5e22e233d11c63ff36',
+  title: 'c00d02e874e1ed0d387849055399abefeb07d45a93f2711b4188d8d44948ec72',
+  oslo: '2a32d5ebfeefb6a8ab56d4b89a85a5f8ea4ad921d78b7fd124d21f01135378f9',
+};
+async function verifyRecording(page, key, verifyBytes = false) {
+  await page.waitForFunction(key => {
+    const game = key === 'oslo';
+    const track = game ? SA.track : SA.musicTracks[key];
+    return (game ? !SA.activeMusic && track.__lrKey === key : SA.activeMusic === key) &&
+      SA.musicAudible && track.currentTime > .02 && track.readyState >= 2 &&
+      [SA.track, ...Object.values(SA.musicTracks)].every(audio => audio === track || audio.paused);
+  }, key, {timeout: 10000});
+  if (!verifyBytes) return;
+  const data = await page.evaluate(async key => {
+    const track = key === 'oslo' ? SA.track : SA.musicTracks[key];
+    const bytes = await (await fetch(track.currentSrc)).arrayBuffer();
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    return {duration: track.duration, loop: track.loop, sha256: Array.from(digest, n => n.toString(16).padStart(2, '0')).join('')};
+  }, key);
+  assert.equal(data.sha256, recordings[key], 'Decoded recording selected for ' + key);
+  assert.ok(data.duration > 0 && data.loop);
+  return data;
+}
+
 async function checkControls(page) {
   const boxes = await page.evaluate(() => {
     const selectors = ['#start', '#oslo-greet', '[data-mode="chapter"]', '[data-mode="oslo"]', '#sound'];
@@ -176,6 +201,8 @@ async function exercise(name, viewport) {
     await page.waitForFunction(() => Number(document.querySelector('.oslo-menu-runner').dataset.pose) >= 3);
     await page.screenshot({path: join(out, 'Oslo-v130-title-' + name + '.jpg'), type: 'jpeg', quality: 94});
     await idle();
+    const score = {winterTitle: await verifyRecording(page, 'oslo-title', true)};
+    assert.equal(await page.locator('#now-playing-title').textContent(), 'Jingle Jamboree');
     const poses = await page.evaluate(() => Array.from(titlePoses).filter(Boolean));
     assert.ok(poses.length >= 4, 'The greeting traversed authored poses: ' + poses);
     await greet('Space');
@@ -213,7 +240,7 @@ async function exercise(name, viewport) {
     await activate('#start');
     await page.waitForFunction(() => longRun.state === 'playing' && q.districtId === 'oslo' && q.distance > 30);
     assert.equal(await page.locator('#oslo-greet').isVisible(), false);
-    await page.waitForFunction(() => LR_CH.track(SA) === 'oslo' && !SA.track.paused && SA.track.currentTime > .03);
+    score.winterRun = await verifyRecording(page, 'oslo', true);
     if (mobile) await activate('#touch-jump'); else await page.keyboard.press('Space');
     await page.waitForFunction(() => !q.grounded && !q.dead);
     await activate('#pause');
@@ -221,7 +248,24 @@ async function exercise(name, viewport) {
     await page.waitForFunction(() => longRun.state === 'over');
     await activate('#home');
     await page.waitForFunction(() => longRun.state === 'home');
+    await verifyRecording(page, 'oslo-title');
     await activate('[data-mode="chapter"]');
+    score.storyTitle = await verifyRecording(page, 'title', true);
+    await activate('[data-mode="oslo"]');
+    await verifyRecording(page, 'oslo-title');
+    await activate('#sound');
+    const muted = () => page.waitForFunction(() => !SA.enabled && !SA.musicAudible &&
+      [SA.track, ...Object.values(SA.musicTracks)].every(track => track.paused));
+    await muted();
+    await activate('[data-mode="chapter"]');
+    await muted();
+    await activate('[data-mode="oslo"]');
+    await muted();
+    await activate('#sound');
+    await verifyRecording(page, 'oslo-title');
+    score.returnToHome = true; score.tabSwitching = true; score.muteSurvivesSelection = true;
+    await activate('[data-mode="chapter"]');
+    await verifyRecording(page, 'title');
     assert.equal(await page.locator('#oslo-greet').isVisible(), false);
     const story = await page.evaluate(() => ({mode: document.querySelector('#stage').dataset.playMode,
       order: LR_CH.order, completed: LR_CH.order.filter(id => LR_CH.completed(id)), saved: localStorage.getItem('lr.home.mode')}));
@@ -234,7 +278,7 @@ async function exercise(name, viewport) {
     if (standalone) assert.deepEqual([...assets], []);
     return {name, viewport, controls, compactControls, frameTiming, greeting: {poses, originalLaugh: true, replay: true, silentAutomaticWave: true},
       snow: {moving: true, paintedSample: snowAfter.painted, reducedMotionStatic: true, hiddenEventStopped: true},
-      successfulLaunch: true, seasonalSoundtrack: true, jump: true, story, persistentNavigation: true, pageErrors: errors};
+      successfulLaunch: true, score, seasonalSoundtrack: true, jump: true, story, persistentNavigation: true, pageErrors: errors};
   } finally { await context.close(); }
 }
 

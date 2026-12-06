@@ -6,7 +6,7 @@ This version starts exclusively from the supplied **The-Long-Run-New-York-NBIM-A
 
 ## Version 1.30 — Winter at Bankplassen
 
-Unzip the playable game and open **The-Long-Run-Christmas-in-Oslo.html**. On the harbourfront, **Greet Nicolai** plays his recorded laugh and a hand-painted wave. Choose **Start the delivery** to hear *Winter Level Chorus*. A walker and terrier, two friends with warm drinks and a commuter share the route. Watch the sky over the waterfront around the halfway mark. The last parcel goes through the bronze doors marked **Norges Bank** at Bankplassen 2.
+Unzip the playable game and open **The-Long-Run-Christmas-in-Oslo.html**. The Christmas menu plays *Jingle Jamboree*. On the harbourfront, **Greet Nicolai** plays his recorded laugh and a hand-painted wave. Choose **Start the delivery** to hear *Winter Level Chorus*. A walker and terrier, two friends with warm drinks and a commuter share the route. Watch the sky over the waterfront around the halfway mark. The last parcel goes through the bronze doors marked **Norges Bank** at Bankplassen 2.
 
 The canonical development server opens on the New York Story menu. Use `/?mode=oslo` for a direct Christmas entry. The standalone seasonal edition remembers a mode you pick. The winter menu works in portrait and landscape. Gameplay uses landscape on a phone.
 
