@@ -168,9 +168,12 @@ def current_handoff(version, html_hash):
         if metadata.get("gameVersion") != version or metadata.get("playableSha256") != html_hash:
             return []
         folder = candidates[0].rsplit("/", 1)[0]
-        extra = metadata.get("nativeArtPackage")
-        if extra:
-            expected_name = f"Oslo-v{''.join(version.split('.')[:2])}-Masters.zip"
+        extras = metadata.get("nativeArtPackages", [])
+        if "nativeArtPackage" in metadata:  # v1.28 single-companion format
+            extras = [metadata["nativeArtPackage"]]
+        for number, extra in enumerate(extras, start=1):
+            suffix = "" if number == 1 else f"-{number:02d}"
+            expected_name = f"Oslo-v{''.join(version.split('.')[:2])}-Masters{suffix}.zip"
             if extra.get("filename") != expected_name:
                 raise ValueError("Unexpected companion archive name")
             companion = RELEASE / expected_name
@@ -257,7 +260,7 @@ def main():
                       "crcVerified": True, "htmlByteIdentical": True,
                       "sourceArchives": [{"filename": path.name, "bytes": path.stat().st_size,
                                           "sha256": file_digest(path)} for path in files
-                                         if path == HANDOFF or path.name.endswith("-Masters.zip")],
+                                         if path == HANDOFF or re.fullmatch(r"Oslo-v[0-9]+-Masters(?:-[0-9]+)?\.zip", path.name)],
                       "checksums": [path.name for path in files], "omitted": omitted}, indent=2))
 
 

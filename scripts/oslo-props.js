@@ -1,34 +1,37 @@
-// Christmas delivery props. The art is drawn in fixed design coordinates and cached
-// at 3x. Gameplay supplies the dimensions and the snow/doorway contact points.
+// Oslo's postal cargo and suspended clearance signs share one filtered texture.
+// All coordinates below are local to their physical obstacle or pickup.
 window.LR_OSLO_PROPS = (() => {
-  const art = new Map();
+  const texture = new Image();
+  const cells = {
+    postal: [2, 2, 512, 326],
+    hamper: [518, 2, 512, 326],
+    garland: [2, 332, 1024, 228],
+    gift: [2, 564, 226, 256],
+  };
+  const hamperLoads = new Set(["SOCK OPTIONS", "GIFT EXCHANGE", "FINAL AUDIT"]);
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  // Centre points of five actual fairy lights in the atlas, after plaque fitting.
+  const bulbs = [[.177,.546],[.331,.564],[.496,.569],[.629,.579],[.845,.503]];
+  let loading, halo;
 
-  function sheet(key, w, h, draw) {
-    if (!art.has(key)) {
-      const surface = document.createElement("canvas");
-      surface.width = w * 3;
-      surface.height = h * 3;
-      const c = surface.getContext("2d");
-      c.scale(3, 3);
-      c.lineCap = "round";
-      c.lineJoin = "round";
-      draw(c);
-      art.set(key, surface);
+  function load() {
+    if (!loading) {
+      texture.decoding = "async";
+      texture.src = "assets/oslo/delivery-props.webp";
+      loading = texture.decode().catch(error => {
+        loading = null;
+        throw error;
+      });
     }
-    return art.get(key);
+    return loading;
   }
 
-  function paint(c, path, fill, stroke, width = 1) {
-    const shape = new Path2D(path);
-    if (fill) {
-      c.fillStyle = fill;
-      c.fill(shape);
-    }
-    if (stroke) {
-      c.strokeStyle = stroke;
-      c.lineWidth = width;
-      c.stroke(shape);
-    }
+  function ready() {
+    return texture.complete && texture.naturalWidth > 0;
+  }
+
+  function sprite(c, name, x, y, w, h) {
+    c.drawImage(texture, ...cells[name], x, y, w, h);
   }
 
   function dot(c, x, y, radius, fill) {
@@ -44,120 +47,94 @@ window.LR_OSLO_PROPS = (() => {
     return fill;
   }
 
-  const papers = {
-    spruce: ["#23706a", "#10504d", "#103835", "#d4a855"],
-    red: ["#bf5c49", "#973f37", "#622e35", "#ecb960"],
-    kraft: ["#dbb47d", "#ba8d60", "#846044", "#a12f36"]
-  };
+  function cart(c, h) {
+    const w = h.w, height = h.h, hamper = hamperLoads.has(h.label);
+    // Match the two wheel contacts to the runner's sloping collision surface.
+    const slope = h.groundSlope || 0;
+    c.transform(1, slope, 0, 1, h.x, h.base - slope * w / 2);
+    c.fillStyle = "rgba(31,42,65,.19)";
+    c.beginPath();
+    c.ellipse(w * .46, -.3, w * .46, 1.35, 0, 0, Math.PI * 2);
+    c.fill();
+    sprite(c, hamper ? "hamper" : "postal", 0, -height, w, height);
 
-  // A parcel seen from above the left edge. The ribbon crosses two faces,
-  // and the label and wax seal sit on the side facing the runner.
-  function parcel(c, x, y, w, h, palette, snow) {
-    c.save();
-    c.translate(x, y);
-    c.scale(w / 42, h / 33);
-    const [light, mid, shade, ribbon] = papers[palette];
-    paint(c, "M1 5 L32 1 41 5 10 10 Z", light, "#584f4e", 0.6);
-    paint(c, "M1 5 L10 10 10 32 1 27 Z", shade);
-    paint(c, "M10 10 L41 5 41 27 10 32 Z", gradient(c, 0, 3, 37, 30, [[0,light],[0.6,mid],[1,shade]]));
-    paint(c, "M5 3.9 L14 8.4 14 31.4 19 30.6 19 7.6 10 3.4 Z", ribbon);
-    paint(c, "M26 1.8 L29.5 1.4 38.5 5.5 35 6.2 Z M1 13.2 L10 17.9 41 13 41 15 10 20 1 15 Z", ribbon);
-    paint(c, "M10 10 L41 5 M10 31.5 L41 26.6", null, "#fff3d96b", 0.7);
-    paint(c, "M26 18 L36 16.3 36 21.4 26 23 Z", "#f3e6cb");
-    paint(c, "M28 19 L33 18.1 M28 20.6 L32 20", null, "#826d5d", 0.5);
-    if (snow) {
-      paint(c, "M0 5 Q3 2.4 8 2.6 Q12 .7 16 2 Q21 .1 26 1 Q32 -1 35 1 L41 4.5 Q37 7.3 30 6.8 Q26 7 23 8 Q17 7.8 13 10 Q10 11.2 7 9 Z", "#d1e2ef", "#9ebed6", 0.5);
-      paint(c, "M2 4.8 Q11 1 16 2.6 Q24 -.2 33 1.8", null, "#fff3d8", 0.9);
+    // Enamel consignment plate attached to the load, above the wooden deck.
+    c.translate(w * (hamper ? .56 : .42), -height * .385);
+    c.rotate(hamper ? .012 : -.018);
+    const pw = w * .64, ph = height * .181;
+    c.fillStyle = "#302620";
+    c.fillRect(-pw/2, -ph/2 + .65, pw, ph);
+    c.fillStyle = "#d6b476";
+    c.fillRect(-pw/2, -ph/2, pw, ph);
+    c.fillStyle = hamper ? "#4c3030" : "#24443e";
+    c.fillRect(-pw/2 + .6, -ph/2 + .6, pw - 1.2, ph - 1.2);
+    for (const side of [-1, 1]) dot(c, side * (pw/2 - 1.65), 0, .43, "#ecd699");
+    c.fillStyle = "#fff1c7";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.font = "bold " + height * .132 + "px Georgia, serif";
+    c.fillText(h.label, 0, .3, pw - 6);
+  }
+
+  function lights(c, w, height, time) {
+    if (!halo) {
+      halo = document.createElement("canvas");
+      halo.width = halo.height = 32;
+      const ctx = halo.getContext("2d");
+      const glow = ctx.createRadialGradient(16,16,0,16,16,16);
+      glow.addColorStop(0, "#fff2b8");
+      glow.addColorStop(.19, "rgba(255,218,113,.8)");
+      glow.addColorStop(.48, "rgba(255,195,80,.3)");
+      glow.addColorStop(1, "rgba(255,180,60,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0,0,32,32);
     }
+    c.save();
+    const strength = motion.matches ? .48 : .46 + .19 * Math.sin(time * 2.1);
+    c.globalAlpha *= strength;
+    const size = height * .205;
+    for (const [x,y] of bulbs)
+      c.drawImage(halo, x*w-size/2, y*height-size/2, size, size);
     c.restore();
   }
 
-  function cart(c) {
-    // A postal handcart with steel-rimmed wheels and snow on the topmost boxes.
-    const metal = gradient(c, 0, 46, 0, 61, [[0,"#bdc8bf"],[0.2,"#55767a"],[0.55,"#244649"],[1,"#152a39"]]);
-    paint(c, "M117 58 L129 29 Q130 27 132 27 L140 27", null, "#152e3a", 4);
-    paint(c, "M118 57 L130 29 Q131 28 137 28", null, "#89a1a2", 1.4);
-    for (const x of [22, 105]) {
-      dot(c, x, 63, 8, "#182735");
-      dot(c, x, 63, 5.4, "#677b81");
-      dot(c, x, 63, 3.3, "#263f50");
-      dot(c, x - 0.7, 62.4, 1.3, "#e8c188");
-    }
-    parcel(c, 11, 22, 63, 34, "kraft", false);
-    parcel(c, 68, 26, 49, 32, "spruce", true);
-    parcel(c, 33, 1, 47, 27, "red", true);
-    paint(c, "M5 50 L102 50 121 45 123 50 103 57 5 57 Z", "#9d7754", "#433f3e", 1.2);
-    paint(c, "M4 56 L104 56 123 50 123 55 104 61 4 61 Z", metal);
-    paint(c, "M4 51 L61 51 Q77 48 83 50 L102 50 114 46 Q116 46 117 48 L104 53 Q77 55 70 53 L4 54 Z", "#d4e4e8");
-    for (const x of [9, 27, 78, 99]) dot(c, x, 58.5, 0.9, "#c7c1a8");
-  }
+  function overhead(c, h, time) {
+    const w = h.w, height = h.h, top = h.base - 96 - height;
+    c.translate(h.x, top);
+    // Two tension lines depart upwards from the brass eyes. Nothing reaches
+    // into the slide corridor below y=height, even on the moving signs.
+    c.beginPath();
+    c.moveTo(-88, -760);
+    c.lineTo(w * .018, height * .045);
+    c.moveTo(w + 88, -760);
+    c.lineTo(w * .982, height * .045);
+    c.lineWidth = .83;
+    c.strokeStyle = "rgba(46,50,64,.75)";
+    c.stroke();
+    sprite(c, "garland", 0, 0, w, height);
+    lights(c, w, height, time);
 
-  function swag(c) {
-    const brass = gradient(c, 0, 0, 0, 42, [[0,"#f3d58b"],[0.4,"#846337"],[0.7,"#503d2c"],[1,"#d6af62"]]);
-    paint(c, "M1 9 L189 9 183 14 6 14 Z", brass, "#3d3938", 1.1);
-    paint(c, "M3 10 Q48 24 93 15 Q141 24 187 10", null, "#152e33", 10);
-    for (let i = 0; i < 53; i++) {
-      const x = 2 + i * 3.5;
-      const y = 11 + 6 * Math.sin(Math.PI * ((i % 26) / 26));
-      const tilt = i < 26 ? 1 : -1;
-      c.save();
-      c.translate(x, y);
-      c.scale(tilt, 1);
-      paint(c, "M-3 2 Q0 -4 10 -7 Q6 -3 4 -1 L10 -3 4 1 9 1 1 4 Z", ["#274f49","#305c52","#3e695e"][i % 3]);
-      if (i % 3 === 0) paint(c, "M0 0 L7 -5", null, "#a9c0bb", 0.7);
-      if (i % 8 === 1) {
-        dot(c, 0, 1, 1.6, "#a64d47");
-        dot(c, 2.6, 1.8, 1.2, "#c66654");
-      }
-      c.restore();
-    }
-    paint(c, "M4 10 Q46 28 91 15 Q145 26 187 10", null, "#b09762", 0.7);
-    for (let i = 0; i < 12; i++) {
-      const x = 6 + i * 16;
-      const y = 13 + Math.sin(Math.PI * ((i % 6) / 6)) * 6;
-      dot(c, x, y, 3.5, "#ffe19d33");
-      dot(c, x, y, 1.3, "#fff2c6");
-    }
-    paint(c, "M54 18 L136 18 136 35 95 41 54 35 Z", "#335754", "#c59d5b", 1.6);
-    paint(c, "M57 20 L133 20 133 33 95 38.2 57 33 Z", null, "#acc4a79c", 0.65);
-    c.fillStyle = "#ffeac1";
+    const centreY = height * .797, chevronX = w * .268;
+    c.strokeStyle = "#f5dba1";
+    c.lineWidth = 1.1;
+    c.lineJoin = "round";
+    c.beginPath();
+    c.moveTo(chevronX - 2.1, centreY - 1.1);
+    c.lineTo(chevronX, centreY + 1.15);
+    c.lineTo(chevronX + 2.1, centreY - 1.1);
+    c.stroke();
+    c.fillStyle = "#fff0c9";
     c.textAlign = "center";
-    c.font = "bold 11px Georgia, serif";
-    c.fillText("G O D   J U L", 95, 32);
-    for (const x of [12, 178]) {
-      paint(c, "M" + x + " 14 l0 10", null, "#bcb296", 0.7);
-      dot(c, x, 26, 3.5, "#cd914a");
-      dot(c, x - 0.8, 25, 1.2, "#fbe4a1");
-    }
+    c.textBaseline = "middle";
+    c.font = "bold " + height * .225 + "px Georgia, serif";
+    c.fillText(h.label, w * .521, centreY + .4, w * .419);
   }
 
   function obstacle(c, h, run) {
-    if (h.type === "high") {
-      const bottom = h.base - 96;
-      const top = bottom - h.h;
-      // The decorative posts sit behind the course. Thin feet on the pavement
-      // make the open passage apparent all the way down to the runner's lane.
-      c.save();
-      for (const x of [h.x + 2, h.x + h.w - 4]) {
-        const ground = run.floorAt(x);
-        c.fillStyle = "#4a6873";
-        c.fillRect(x, top + 7, 2.7, ground - top - 7);
-        c.fillStyle = "#8b9ea4";
-        c.fillRect(x, top + 7, 0.7, ground - top - 7);
-        c.fillStyle = "#314d5a";
-        c.fillRect(x - 2, ground - 3, 7, 3);
-      }
-      c.drawImage(sheet("swag", 190, 43, swag), h.x, top, h.w, h.h);
-      c.restore();
-    } else {
-      c.save();
-      c.fillStyle = "#24394857";
-      c.beginPath();
-      c.ellipse(h.x + h.w * 0.46, h.base, h.w * 0.49, 2.2, -0.01, 0, 2 * Math.PI);
-      c.fill();
-      c.drawImage(sheet("cart", 143, 71, cart), h.x, h.base - h.h, h.w, h.h);
-      c.restore();
-    }
+    c.save();
+    if (h.type === "high") overhead(c, h, run?.time || 0);
+    else cart(c, h);
+    c.restore();
   }
 
   function platform(c, p, run) {
@@ -200,16 +177,10 @@ window.LR_OSLO_PROPS = (() => {
     c.restore();
   }
 
-  function gift(c) {
-    parcel(c, 4, 10, 30, 25, "red", false);
-    paint(c, "M18 13 C9 11 8 6 11 5 C15 4 18 8 19 12 C19 5 22 3 25 4 C29 7 24 10 18 13 Z", null, "#ffdc8b", 1.9);
-    paint(c, "M18 13 Q12 15 10 19 M18 13 Q22 13 26 15", null, "#efc875", 1.5);
-  }
-
   function pickup(c, p, time) {
-    const y = p.y + Math.sin((time || 0) * 2 + p.x * 0.016) * 1.5;
-    c.drawImage(sheet("gift", 38, 38, gift), p.x - 15, y - 15, 30, 30);
+    const y = p.y + Math.sin((time || 0) * 2 + p.x * .016) * 1.5;
+    sprite(c, "gift", p.x - 12.5, y - 14, 25, 28);
   }
 
-  return { obstacle, platform, pickup };
+  return {load, ready, obstacle, platform, pickup};
 })();

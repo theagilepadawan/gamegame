@@ -27,16 +27,17 @@
   function load() {
     if (loading) return loading;
     const sources = [...Object.entries(paths), ...panelPaths.map((src, i) => [i, src])];
-    loading = Promise.all(sources.map(([key, src]) => {
+    const decoding = sources.map(([key, src]) => {
       const image = new Image(); image.decoding = "async";
       if (typeof key === "number") panels[key] = image; else images[key] = image;
       image.src = src;
       return image.decode();
-    })).catch(error => { loading = null; throw error; });
+    });
+    loading = Promise.all([...decoding, LR_OSLO_PROPS.load()]).catch(error => { loading = null; throw error; });
     return loading;
   }
   function ready() {
-    return [...Object.keys(paths).map(k => images[k]), ...panelPaths.map((_,i) => panels[i])]
+    return LR_OSLO_PROPS.ready() && [...Object.keys(paths).map(k => images[k]), ...panelPaths.map((_,i) => panels[i])]
       .every(image => image?.complete && image.naturalWidth);
   }
 
@@ -49,6 +50,16 @@
       return 422 - height * (1 - Math.cos(2 * Math.PI * (seconds - start) / (end-start))) / 2;
     return 422;
   }
+  // Grete sends the note after the runner clears its parcel or sign.
+  const deliveryNotes = {
+    "UNREALISED GIFTS": "We value these at cost until someone opens them.",
+    "LOW OVERHEADS": "Facilities said they could lower our overheads.",
+    "SOCK OPTIONS": "The staff sock options vest in pairs.",
+    "GIFT EXCHANGE": "Keep the receipt. Even good presents have returns.",
+    "SANTA RALLY": "One sleigh is a very small sample for a rally.",
+    "FINAL AUDIT": "The gingerbread audit is one biscuit short. Again."
+  };
+
   function prepare(run) {
     const at = s => run.x + s * speed;
     const ground = x => terrain(x - run.x);
@@ -62,7 +73,7 @@
       const w = type === "low" ? 77 : 134, x = at(second);
       const base = Math.min(ground(x), ground(x + w));
       const h = run.hazard(type,x,w,base);
-      Object.assign(h,{label,style,artDistrict:"oslo",h:type === "low" ? 49 : 36,
+      Object.assign(h,{label,style,deliveryNote:deliveryNotes[label],artDistrict:"oslo",h:type === "low" ? 49 : 36,
         groundSlope: type === "low" ? (ground(x+w)-ground(x))/w : 0});
       if (motion) h.guidance = {base, phase:.45, period:3.5, travel:8, shape:"sine"};
     }
@@ -73,11 +84,11 @@
     // The first sightline gives the Opera roof time to resolve before the
     // first input. The recurring high arches leave a reliable slide corridor.
     for (const [second,type,label,style,motion] of [
-      [5.2,"low","UNREALISED PRESENTS","trolley"], [9.4,"high","DEFERRED WRAPPING","garland"],
-      [13,"low","EXPRESS DELIVERY","trolley"], [18.9,"low","LAST COLLECTION","trolley"],
+      [5.2,"low","UNREALISED GIFTS","trolley"], [9.4,"high","LOW OVERHEADS","garland"],
+      [13,"low","EXPRESS DELIVERY","trolley"], [18.9,"low","SOCK OPTIONS","trolley"],
       [23.8,"high","LOW CLEARANCE","garland",true], [31.2,"low","GIFT EXCHANGE","trolley"],
-      [35.1,"high","RIBBON CUTTING","garland"], [43.6,"low","WRAPPING QUEUE","trolley"],
-      [47.2,"high","LAST POST","garland",true], [51.7,"low","SIGNED FOR","trolley"],
+      [35.1,"high","RIBBON CUTTING","garland"], [43.6,"low","SANTA RALLY","trolley"],
+      [47.2,"high","LAST POST","garland",true], [51.7,"low","FINAL AUDIT","trolley"],
       [55.3,"high","JULEPOST","garland"]
     ]) {
       obstacle(second,type,label,style,motion);
@@ -162,23 +173,33 @@
       c.drawImage(snowBank(i),i*bankWidth-world,bankTop,bankWidth+.35,236);
     }
   }
-  function land(run,y) {
+  function bootPrint(run,y,landing) {
     run.snowLandings ||= [];
-    run.snowLandings=run.snowLandings.filter(p=>run.time-p.time<.4);
-    run.snowLandings.push({time:run.time,x:run.distance,y});
+    run.snowLandings=run.snowLandings.filter(p=>run.time-p.time<.52);
+    run.snowLandings.push({time:run.time,x:run.distance,y,landing});
   }
   function powder(c,run) {
-    if(!run.snowLandings) return;
+    if (!run.snowLandings?.length) return;
+    const atlas = snowAtlas();
     c.save();
-    for(const p of run.snowLandings) {
-      const age=run.time-p.time,life=1-age/.4;
-      if(life<=0) continue;
-      const x=run.x+p.x-run.distance;
-      for(let i=0;i<7;i++) {
-        const v=(i-3)*16,r=(1.4+(i%3)*.8)*(1+age*3);
-        c.globalAlpha=life*.62;
-        c.drawImage(snowflakeTexture(),x-6+v*(age+.08)-r,p.y-4-(52+8*(i%3))*age+135*age*age-r,r*2,r*1.5);
+    for (const step of run.snowLandings) {
+      const age = run.time-step.time, life = 1-age/.52;
+      if (life<=0) continue;
+      const foot = run.x+step.x-run.distance-7;
+      // The little fan of loose grains leaves the *contact point* behind as
+      // the runner departs. Each grain settles back onto the same surface.
+      for (let i=0;i<(step.landing?14:7);i++) {
+        const seed=flakes[i+29], spread=(i%2===0?1:-1)*(24+seed.u*94);
+        const x=foot+(step.landing?spread:-(28+Math.abs(spread)))*age;
+        const y=Math.min(step.y-1,step.y-1.6-(28+seed.v*69)*age+153*age*age);
+        const size=(3+seed.v*5)*(life*.35+.65);
+        c.globalAlpha=.87*life;
+        c.drawImage(atlas,(i%2)*cell,((i+Math.floor(age*10))%angles)*cell,cell,cell,x-size*.5,y-size*.5,size,size);
       }
+      // A softer plume below the flying crystals gives weight to the landing.
+      const size=(step.landing?19:12)+age*38;
+      c.globalAlpha=.54*life*life;
+      c.drawImage(atlas,4*cell,0,cell,cell,foot-size*.55-7*age,step.y-size*.4,size,size*.43);
     }
     c.restore();
   }
@@ -188,23 +209,81 @@
     for(const h of run.obstacles) if(h.x<w+50 && h.x+h.w>-50) LR_OSLO_PROPS.obstacle(c,h,run);
   }
 
-  // Seeded phases keep every flake on a continuous trajectory. The same
-  // positions are fed to batched Pixi sprites and the 2D fallback.
-  const flakes=Array.from({length:72},(_,i)=>{
-    const noise=k=>{const v=Math.sin(i*101.1+k*43.7)*47853.163;return v-Math.floor(v);};
-    const layer=i%6<3?0:i%6<5?1:2;
-    return {u:noise(1),v:noise(2),phase:noise(3)*Math.PI*2,layer,
-      radius:[.7,1.25,2.1][layer]*(.7+noise(4)*.6),
-      alpha:[.42,.64,.57][layer]*(.65+noise(5)*.35)};
+  // Three focal planes in the same cold light. The far and middle planes
+  // fall behind the runner and are occluded by the quay. The occasional
+  // close aggregate crosses the lens with a little more wind and tumble.
+  const snowLimit = 264, cell = 48, angles = 12;
+  const flakes = Array.from({length:snowLimit},(_,i)=>{
+    const noise=k=>{const n=Math.sin((i+1)*127.17+k*71.7)*43758.545;return n-Math.floor(n);};
+    const layer=i%9 < 4 ? 0 : i%9 < 7 ? 1 : 2;
+    const shape=layer === 0 ? i%2 : layer === 1 ? (i%4===1 ? 2 : i%2) : 2+(i%3);
+    return {layer,shape,u:noise(1),v:noise(2),phase:noise(3)*Math.PI*2,
+      fall: [24,44,76][layer]*(.82+.45*noise(4)), drift:[.077,.17,.31][layer],
+      size:[2.3,4.7,8.4][layer]*(.68+.77*noise(5)),
+      alpha:[.79,.94,.89][layer]*(.72+.28*noise(6)),
+      flutter:.7+noise(7)*.85, spin:.25+noise(8)*.6};
   });
-  const flakePoint={x:0,y:0,r:0,a:0};
+  let atlas;
+  function snowAtlas() {
+    if (atlas) return atlas;
+    const sheet=document.createElement("canvas");
+    sheet.width=5*cell;sheet.height=angles*cell;
+    const c=sheet.getContext("2d");
+    // Grains, an ice plate, two broken dendrites, and an out-of-focus
+    // aggregate. Cache their tumbling poses together in one GPU texture.
+    for (let pose=0;pose<angles;pose++) for(let kind=0;kind<5;kind++) {
+      c.save();c.translate((kind+.5)*cell,(pose+.5)*cell);c.rotate(pose*Math.PI*2/angles);
+      c.lineJoin=c.lineCap="round";
+      if(kind===4) {
+        for(const [x,y,r] of [[-4,-1,16],[4,4,12],[6,-5,9],[-6,5,10]]) {
+          const haze=c.createRadialGradient(x,y,1,x,y,r);
+          haze.addColorStop(0,"#fdfdfff0");haze.addColorStop(.45,"#edf5ffc2");haze.addColorStop(1,"#c9e4ff00");
+          c.fillStyle=haze;c.fillRect(x-r,y-r,r*2,r*2);
+        }
+      } else if (kind<2) {
+        c.beginPath();
+        const points=kind===0 ? [[-15,-1],[-6,-13],[3,-15],[13,-6],[11,8],[-1,15],[-12,10]]
+          : [[-15,-3],[-7,-10],[5,-14],[15,-4],[10,5],[-1,14],[-12,11]];
+        for(const [j,[x,y]] of points.entries()) {if(j===0)c.moveTo(x,y);else c.lineTo(x,y);}
+        c.closePath();c.fillStyle="#f3f7ff";c.fill();c.strokeStyle="#c3dfed";c.lineWidth=1.6;c.stroke();
+        c.beginPath();c.moveTo(-10,-3);c.lineTo(1,-11);c.lineTo(7,-4);c.lineTo(-1,3);
+        c.closePath();c.fillStyle="#fff";c.fill();
+      } else {
+        // Unequal branches keep the silhouette natural. At game scale the
+        // arms read as fine broken light around a brighter opaque core.
+        for(let arm=0;arm<6;arm++) {
+          c.save();c.rotate(arm*Math.PI/3+(kind===3?.2:0));
+          const radius=[17,14,18,15,18,13][(arm+kind)%6];
+          c.strokeStyle=arm%3===0?"#d7eaf8":"#fcfdff";
+          c.lineWidth=kind===2?3:3.8;
+          c.beginPath();c.moveTo(0,1);c.lineTo(0,-radius);
+          const fork=radius*.62;
+          c.moveTo(0,-fork);c.lineTo(-5,-fork-4);c.moveTo(0,-fork);c.lineTo(4,-fork-4);
+          c.stroke();c.restore();
+        }
+        c.fillStyle="#fff";c.beginPath();c.arc(0,0,kind===2?4.5:5.5,0,Math.PI*2);c.fill();
+      }
+      c.restore();
+    }
+    atlas=sheet;
+    return atlas;
+  }
+  const flakePoint={x:0,y:0,size:0,alpha:0,pose:0,shape:0,depth:0};
+  const wrap=(n,m)=>n-Math.floor(n/m)*m;
   function flake(i,w,h,time,distance) {
-    const f=flakes[i],layer=f.layer,span=w+18,fall=h+18;
-    const breeze=12*Math.sin(time*.22)+Math.sin(time*.84+f.phase)*4;
-    const px=f.u*span+(time*(5+6*layer)+breeze)*(1+layer*.4)-distance*[.025,.055,.14][layer];
-    flakePoint.x=((px%span+span)%span)-9;
-    flakePoint.y=((f.v*fall+time*(17+14*layer+6*f.u))%fall)-9;
-    flakePoint.r=f.radius;flakePoint.a=f.alpha;return flakePoint;
+    const f=flakes[i], layer=f.layer, span=w+36, fall=h+36;
+    const y=wrap(f.v*fall+time*f.fall,fall)-18;
+    // The whole field leans in a gust, with small local eddies that change
+    // sign over height and time. All displacements are continuous at play speed.
+    const gust=Math.sin(time*.46+y*.0048)+(Math.sin(time*.83+y*.009+f.phase)*.32);
+    const swirl=Math.sin(time*f.flutter+f.phase);
+    const x=f.u*span-distance*f.drift+time*(9+7*layer)+gust*(10+layer*9)+swirl*(2+3*layer);
+    const pose=wrap(f.phase+time*f.spin,Math.PI*2)/(Math.PI*2)*angles;
+    flakePoint.x=wrap(x,span)-18;flakePoint.y=y;
+    flakePoint.size=f.size*(.89+.11*Math.sin(time*.74+f.phase));
+    flakePoint.alpha=f.alpha;flakePoint.pose=Math.floor(pose);flakePoint.shape=f.shape;
+    flakePoint.depth=layer;
+    return flakePoint;
   }
   // A sustained miss matters more than a single texture upload or a tab
   // switch. Software WebGL can make copying the gameplay canvas every frame
@@ -217,23 +296,24 @@
     const mean=timing.elapsed/timing.frames;
     timing.density=mean>.031 ? Math.max(.5,timing.density-.25) :
       mean<.021 ? Math.min(1,timing.density+.1) : timing.density;
-    timing.slow=compositing && mean>.033 ? timing.slow+1 : 0;
+    timing.slow=compositing && mean>.027 ? timing.slow+1 : 0;
     if(timing.slow>=2) timing.canvas=true;
     timing.frames=0;timing.elapsed=0;
   }
-  function count(w,quality,reduced) {return reduced ? 0 : Math.max(16,Math.round(Math.min(72,w*.105)*quality));}
-  let snowTexture;
-  function snowflakeTexture() {
-    if(snowTexture) return snowTexture;
-    const img=document.createElement("canvas");img.width=img.height=32;
-    const c=img.getContext("2d"),g=c.createRadialGradient(16,16,2,16,16,15);
-    g.addColorStop(0,"#ffffff");g.addColorStop(.48,"#f3f8ff");g.addColorStop(.75,"#e3f0ffb8");g.addColorStop(1,"#d4eaff00");
-    c.fillStyle=g;c.fillRect(0,0,32,32);return snowTexture=img;
+  function count(w,quality,reduced) {
+    return reduced ? 0 : Math.min(snowLimit,Math.max(48,Math.round(w*.266*(.54+.46*quality))));
   }
-  function snow2d(c,w,h,time,distance,quality,reduced) {
-    const total=count(w,quality,reduced);c.save();c.fillStyle="#f2f6ff";
-    for(let i=0;i<total;i++) {const p=flake(i,w,h,time,distance);
-      c.globalAlpha=p.a;c.beginPath();c.arc(p.x,p.y,p.r,0,Math.PI*2);c.fill();}
+  function snow2d(c,w,h,time,distance,quality,reduced,foreground) {
+    const total=count(w,quality,reduced);
+    if(!total) return;
+    const sheet=snowAtlas();
+    c.save();
+    for(let i=0;i<total;i++) {
+      if ((flakes[i].layer===2)!==foreground) continue;
+      const p=flake(i,w,h,time,distance),radius=p.size/2;
+      c.globalAlpha=p.alpha;
+      c.drawImage(sheet,p.shape*cell,p.pose*cell,cell,cell,p.x-radius,p.y-radius,p.size,p.size);
+    }
     c.restore();
   }
   // Width is derived from the master mural. The visible source rectangle
@@ -339,5 +419,5 @@
     "assets/oslo/backdrop-03.webp","assets/oslo/backdrop-04.webp",
     "assets/oslo/backdrop-05.webp","assets/oslo/backdrop-06.webp"];
   window.LR_OSLO={district,load,ready,images,terrain,prepare,drawTerrain,props,
-    harbour,sampleFrame,land,powder,entry,beginArrival,arrivalDuration,actor,doorLight,inspectArrival,layout,backdrop2d,flake,count,snowflakeTexture,snow2d};
+    harbour,sampleFrame,bootPrint,powder,entry,beginArrival,arrivalDuration,actor,doorLight,inspectArrival,layout,backdrop2d,flake,count,snowLimit,snowAtlas,snowCell:cell,snowAngles:angles,snow2d};
 })();

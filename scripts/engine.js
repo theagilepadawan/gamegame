@@ -420,8 +420,12 @@ var LR_HAZARDS = (() => {
       if(h.guidance||h.platformId)h.base=mount+offset(h,q.time);
     }
   }
-  function cause(h) {if(h.artDistrict === "oslo") return h.type === "high" ? "The garland caught your hat. Slide under the lights." : "Parcel trolley ahead. Give the presents a little clearance."; return lines[h.label]||(h.type==="high"?"A lower ceiling than the forecast suggested.":"The market priced in your landing.");}
+  function cause(h) {if(h.artDistrict === "oslo") return h.type === "high" ? "The lights caught your hat. Slide under the hanging sign." : "A trolley full of presents. Jump over the parcels."; return lines[h.label]||(h.type==="high"?"A lower ceiling than the forecast suggested.":"The market priced in your landing.");}
   function cleared(q,h) {
+    if (h.artDistrict === "oslo") {
+      if (h.deliveryNote) q.emit("propQuip", {line: h.deliveryNote});
+      return;
+    }
     if(!lines[h.label]||q.time-(q.lastPropQuip??-20)<9||q.flight||q.contrarian)return;
     q.lastPropQuip=q.time;q.emit("propQuip",{line:lines[h.label]});
   }
@@ -2032,7 +2036,11 @@ var wo = class {
     for (let t of [this.splashes, this.ripples, this.flights]) for (let i of t) i.x += A;
   }
   background(A, t, i, r, o, s, n = false) {
-    if (A === "oslo") return LR_OSLO.backdrop2d(this.c, i, r, o);
+    if (A === "oslo") {
+      LR_OSLO.backdrop2d(this.c,i,r,o);
+      LR_OSLO.snow2d(this.c,i,r,osloWeatherTime(q),o,dQ()*(q?.osloTiming?.density ?? 1),n,false);
+      return;
+    }
     let a = this.c, g = A === "park";
     const view = window.LR_SCENERY?.projection?.(A, typeof q === "undefined" ? null : q, typeof Kt === "undefined" ? 0 : Kt);
     a.save();
@@ -22287,18 +22295,32 @@ var tg = (e24, A, t) => Math.max(A, Math.min(t, e24)), qo = (e24, A) => (e24 % A
   drawLeaves(A, t, i, r, o, s) {
     if (A === "oslo") {
       const total=LR_OSLO.count(t,this.quality*(s?.osloTiming?.density ?? 1),this.reduced);
-      this.snowTexture ||= W.from(LR_OSLO.snowflakeTexture());
-      this.ambient.forEach(({sprite},index) => {
-        sprite.visible = index < total;
-        if (!sprite.visible) return;
-        const flake=LR_OSLO.flake(index,t,i,this.age,r);
-        sprite.texture=this.snowTexture; sprite.tint=0xffffff;
-        sprite.position.set(flake.x,flake.y); sprite.width=sprite.height=flake.r*2.5;
-        sprite.rotation=0; sprite.alpha=flake.a;
-      });
-      this.counts.snow = total; this.counts.leaves = this.counts.paper = 0;
+      if(!this.snowPool) {
+        // Keep every tumbling pose on one GPU texture so each focal plane can
+        // be submitted in a single sprite batch.
+        const source=W.from(LR_OSLO.snowAtlas()).source, size=LR_OSLO.snowCell;
+        const near=new hA(), far=new hA();
+        this.farLayer.addChild(far); this.nearLayer.addChild(near);
+        const frames=Array.from({length:LR_OSLO.snowAngles},(_,row)=>
+          Array.from({length:5},(_,col)=>new W({source,frame:new aA(col*size,row*size,size,size)})));
+        const sprites=Array.from({length:LR_OSLO.snowLimit},(_,i)=>
+          this.sprite(frames[0][0],LR_OSLO.flake(i,1,1,0,0).depth===2 ? near : far));
+        this.snowPool={near,far,frames,sprites,active:0};
+      }
+      const pool=this.snowPool, snowTime=osloWeatherTime(s);
+      pool.far.visible=pool.near.visible=total>0;
+      for (let i=0;i<total;i++) {
+        const p=LR_OSLO.flake(i,t,this.H,snowTime,r);
+        const sprite=pool.sprites[i];
+        sprite.visible=true; sprite.texture=pool.frames[p.pose][p.shape];
+        sprite.position.set(p.x,p.y);sprite.width=sprite.height=p.size;sprite.alpha=p.alpha;
+      }
+      for(let i=total;i<pool.active;i++) pool.sprites[i].visible=false;
+      pool.active=total;
+      this.counts.snow=total;this.counts.leaves=this.counts.paper=0;
       return;
     }
+    if(this.snowPool) this.snowPool.far.visible=this.snowPool.near.visible=false;
     this.counts.snow=0;
     let n = this.reduced || s?.transfer ? 0 : Math.round((A === "park" ? 66 : A === "opening" ? s?.flight ? 5 : 24 : 18) * this.quality), a = 0, g = 0;
     for (let l = 0; l < this.ambient.length; l++) {
@@ -22449,7 +22471,7 @@ var tg = (e24, A, t) => Math.max(A, Math.min(t, e24)), qo = (e24, A) => (e24 % A
     }
   }
   get stats() {
-    return { renderer: "pixi-webgl", ready: this.ready, lost: this.lost, error: this.error, id: this.id, phase: this.phase, inverted: this.inverted, openingBackdrop: !!this.openingSource, time: this.age, wind: this.windAt(0), quality: this.quality, reduced: this.reduced, active: { ...this.counts }, particleCount: this.counts.leaves + this.counts.paper + this.counts.bursts + this.counts.steam + (this.counts.snow || 0), particleCap: 144, burstCount: this.burstCount, reactionCount: this.reactionCount, renderCount: this.renderCount };
+    return { renderer: "pixi-webgl", ready: this.ready, lost: this.lost, error: this.error, id: this.id, phase: this.phase, inverted: this.inverted, openingBackdrop: !!this.openingSource, time: this.age, wind: this.windAt(0), quality: this.quality, reduced: this.reduced, active: { ...this.counts }, particleCount: this.counts.leaves + this.counts.paper + this.counts.bursts + this.counts.steam + (this.counts.snow || 0), particleCap: this.id === "oslo" ? LR_OSLO.snowLimit + 48 : 144, burstCount: this.burstCount, reactionCount: this.reactionCount, renderCount: this.renderCount };
   }
 };
 var su = { leafCopper: { x: 19, y: 12, w: 218, h: 232, anchor: [0.5, 0.5] }, leafRed: { x: 268, y: 15, w: 232, h: 226, anchor: [0.5, 0.5] }, leafGold: { x: 566, y: 12, w: 149, h: 232, anchor: [0.5, 0.5] }, leafOlive: { x: 802, y: 12, w: 189, h: 232, anchor: [0.5, 0.5] }, canopyAmber: { x: 12, y: 292, w: 232, h: 185, anchor: [0.5, 0.5] }, canopyRust: { x: 268, y: 285, w: 232, h: 199, anchor: [0.5, 0.5] }, grass: { x: 524, y: 280, w: 232, h: 209, anchor: [0.5, 1] }, grassDry: { x: 780, y: 297, w: 232, h: 174, anchor: [0.5, 1] }, steam: { x: 22, y: 524, w: 213, h: 232, anchor: [0.5, 0.5] }, paper: { x: 268, y: 549, w: 232, h: 183, anchor: [0.5, 0.5] }, ribbon: { x: 524, y: 588, w: 232, h: 104, anchor: [0, 0.5] }, groundLeaves: { x: 780, y: 590, w: 232, h: 100, anchor: [0.5, 1] } };
@@ -22477,12 +22499,12 @@ po.src = "assets/original-36.webp";
 var $A = new eg(), nu = false, uo = false, Ot = { opening: { name: "Opening Bell", place: "LOWER MANHATTAN", note: "BULL RUN / SELL-OFF / IPO", copy: "Climb the bull run. Ride the sell-off.<br>Deflate the hype. Catch the 6 uptown.", next: "midtown" }, park: { name: "Central Park", place: "CENTRAL PARK", note: "LAKESIDE / CANOPY / STEPPING STONES", copy: "Autumn hills. A different path.<br>Follow the lake or take the canopy.", next: null }, midtown: { name: "Midtown", place: "MIDTOWN MANHATTAN", note: "STREET / SCAFFOLDS / CRANE WALK", copy: "Street level or the scaffold route.<br>Ride the cranes. Keep moving.", next: "park" } }, at = "opening";
 Ot.oslo = {
   name: "Christmas in Oslo", place: "OSLO", note: "BJØRVIKA → RÅDHUSPLASSEN → BANKPLASSEN",
-  copy: "Grete has one last parcel. Take it from the Opera House to the bank before the office closes for Christmas.",
+  copy: "Grete has one last parcel for the bank. Jump the trolleys and slide under the hanging lights.",
   next: null
 };
 let beforeOslo = null, osloLoadFailed = false;
 const osloTicker = {
-  bjorvika: "Grete’s last parcel is bound for Bankplassen.",
+  bjorvika: "The tag says “Do not open before quarter-end.”",
   akershus: "Follow the quay around the fortress.",
   cityhall: "Turn inland at the twin towers.",
   "santa-rally": "The upper route is open for the Santa rally.",
@@ -22509,7 +22531,7 @@ SA.registerMusic("contrarian", "assets/original-39.mp3", { gain: 0.79 });
 SA.registerMusic("title", "assets/audio/title-mellow-lounge.mp3", { gain: 0.72, loop: true });
 SA.registerMusic("gift", "assets/cutscenes-v120/a-change-of-pace.mp3", { gain: 0.82 });
 window.LR_MUSIC?.attach(SA);
-var Kt = 0, hu = 0.62, UD = 0.65, gu = 0, Bu = 0, bt = [], Ht = [], IQ = 0, rr = 1, tr = 1, Xt = 0, _t = -1, ze = [], ni = -1, rg = 0, hQ = -1, Co = 0, Vo = 2.25, $t = /* @__PURE__ */ new Set(), ai = /* @__PURE__ */ new Set(), og = /* @__PURE__ */ new Set(), gg = matchMedia("(pointer:coarse)"), gA = matchMedia("(prefers-reduced-motion: reduce)").matches, lu = { get(e24) {
+var Kt = 0, hu = 0.62, UD = 0.65, gu = 0, Bu = 0, bt = [], Ht = [], IQ = 0, rr = 1, tr = 1, Xt = 0, _t = -1, ze = [], ni = -1, rg = 0, hQ = -1, Co = 0, Vo = 2.25, $t = /* @__PURE__ */ new Set(), ai = /* @__PURE__ */ new Set(), og = /* @__PURE__ */ new Set(), gg = matchMedia("(pointer:coarse)"), motionPreference = matchMedia("(prefers-reduced-motion: reduce)"), gA = motionPreference.matches, lu = { get(e24) {
   try {
     return Number(localStorage.getItem(e24)) || 0;
   } catch {
@@ -22524,6 +22546,7 @@ var Kt = 0, hu = 0.62, UD = 0.65, gu = 0, Bu = 0, bt = [], Ht = [], IQ = 0, rr =
   let A = String(e24).trim();
   return /^[\da-f]{8}$/i.test(A) ? parseInt(A, 16) >>> 0 : xo("long-run-world:" + A.toLowerCase());
 }, qe = vo();
+motionPreference.addEventListener("change", event => { gA = event.matches; });
 function GQ() {
   const endless = zA === "endless", picker = m(".world-picker");
   if (picker) {
@@ -22699,7 +22722,7 @@ function Ko(e24 = zA, A = {}) {
   if (!_i || window.LR_RUN && LR_RUN.previewing()) return;
   if (e24 === "oslo") {
     if (!window.LR_OSLO?.ready()) return;
-    beforeOslo = { district: at, character: PA };
+    beforeOslo = {district: at, character: PA, ticker: m("#ticker-text").textContent};
     at = "oslo";
     PA = "nicolai";
     mt.dataset.runner = PA;
@@ -22712,6 +22735,7 @@ function Ko(e24 = zA, A = {}) {
   window.LR_CINEMA?.cancel();
   window.LR_BRIEFING?.cancel();
   mt.dataset.playMode = e24;
+  m("#ticker > span").textContent = at === "oslo" ? "GRETE" : "THE NOISE";
   window.LR_MUSIC?.page("run");
   gg.matches && qu(), vD(), De();
   // Story is an authored journey; only Endless offers changeable worlds.
@@ -22737,8 +22761,8 @@ function qQ() {
   if (q.districtId === "oslo") {
     m("#result-tag").textContent = q.won ? "BANKPLASSEN · CHRISTMAS EVE" : "CHRISTMAS IN OSLO";
     m("#result-heading").innerHTML = q.won ? "God<br><span>jul!</span>" : "One more<br><span>delivery.</span>";
-    m("#cause").textContent = q.won ? "Grete’s parcel made it to the bank." : q.cause;
-    m("#result-detail").textContent = q.won ? "The office lights stay on until the last runner is inside." : "The parcel is waiting at Bjørvika.";
+    m("#cause").textContent = q.won ? "Inside Grete’s parcel? Non-slip socks for the risk committee." : q.cause;
+    m("#result-detail").textContent = q.won ? "Someone has already asked for a second pair." : "The parcel is waiting at Bjørvika.";
   }
   window.LR_ENDLESS && LR_ENDLESS.results(q, m);
   m("#result-seed").textContent = story ? "" : "WORLD · " + or(q.seed);
@@ -22780,6 +22804,8 @@ function Cu(e24 = true) {
   if (beforeOslo) {
     at = beforeOslo.district;
     PA = beforeOslo.character;
+    m("#ticker-text").textContent = beforeOslo.ticker;
+    m("#ticker > span").textContent = "THE NOISE";
     zA = "oslo";
     beforeOslo = null;
   }
@@ -22827,7 +22853,10 @@ for (let e24 of document.querySelectorAll("[data-mode]")) e24.onclick = () => {
     window.LR_RUN?.preview(false);
     Gu();
     osloLoadFailed = false;
-    window.LR_OSLO.load().then(Ei).catch(() => {
+    window.LR_OSLO.load().then(() => {
+      m(".oslo-menu-runner").style.backgroundImage = 'url("' + LR_OSLO.images.runner.src + '")';
+      Ei();
+    }).catch(() => {
       osloLoadFailed = true; Ei();
     });
   }
@@ -22921,7 +22950,7 @@ var YD = { opening: ["OPENING BELL", "A long horizon starts with one good step."
 function FD() {
   for (let e24 of q.events) {
     if (q.districtId === "oslo" && e24.type === "chapter" && osloTicker[e24.id]) m("#ticker-text").textContent = osloTicker[e24.id];
-    if (q.districtId && ut.react(e24, q), $A.react(e24, q), e24.type === "routeChoice" && (Ge("YOUR ROUTE", e24.label, 1.5), m("#ticker-text").textContent = e24.id === "high" ? "Conviction comes with a little more altitude." : "A steady route is still a strategy."), e24.type === "setpiece" && (m("#ticker-text").textContent = q.districtId === "oslo" ? "A Santa rally is never guaranteed. The upper route is open." : q.districtId === "park" ? "One well-placed step at a time." : "Infrastructure requires a hands-on approach."), e24.type === "chapter" && q.districtId && (m("#district").textContent = Ot[q.districtId].place), e24.type === "chapter" && !q.districtId) {
+    if (q.districtId && ut.react(e24, q), $A.react(e24, q), e24.type === "routeChoice" && (Ge("YOUR ROUTE", e24.label, 1.5), m("#ticker-text").textContent = e24.id === "high" ? "Conviction comes with a little more altitude." : "A steady route is still a strategy."), e24.type === "setpiece" && (m("#ticker-text").textContent = q.districtId === "oslo" ? "The upper route is open for the Santa rally." : q.districtId === "park" ? "One well-placed step at a time." : "Infrastructure requires a hands-on approach."), e24.type === "chapter" && q.districtId && (m("#district").textContent = Ot[q.districtId].place), e24.type === "chapter" && !q.districtId) {
       let A = YD[e24.id] || [e24.name, ""];
       e24.id !== "ipo" && Ge(A[0], A[1], 2.3), m("#district").textContent = A[0], m("#ticker-text").textContent = { bull: "Past performance has built quite a staircase.", selloff: "Liquidity is suddenly everyone\u2019s favourite word.", launch: "The valuation has requested clearance for take-off.", ipo: "The prospectus did mention a long runway." }[e24.id] || "Markets react to markets reacting.";
     }
@@ -22947,12 +22976,13 @@ function FD() {
     if(e24.type === "propQuip") m("#ticker-text").textContent=e24.line;
     if (e24.type === "contrarianOffer" && (m("#ticker-text").textContent = "A different perspective is yours to take."), e24.type === "contrarian" && (q.transfer.fromCamera = Kt, Kt = 0, ir = q.y, bt = [], Ht = [], De(), SA.startMusic("contrarian"), SA.clip("laugh"), m("#event").classList.remove("show"), m("#ticker-text").textContent = "Everyone agrees. " + gt[PA].name + " has questions.", m("#district").textContent = "AGAINST THE CONSENSUS"), e24.type === "contrarianEnd" && (q.transfer.fromCamera = Kt, Kt = T - (q.transfer.toY ?? T), ir = q.y, bt = [], Ht = [], De(), SA.endMusic({ fade: true }), SA.clip("laugh"), Ge("IN GOOD COMPANY", q.mode === "chapter" ? "Independent thinking." : "Independent thinking. +500", 3), m("#district").textContent = "LOWER MANHATTAN"), e24.type === "jump") {
       tr = 0;
+      if (q.districtId === "oslo" && !gA) LR_OSLO.bootPrint(q,e24.y ?? q.floorY,false);
       let A = e24.chainStage || 1;
       CA(280 + (A - 1) * 100, 0.1, "sine", 0.022, 480 + (A - 1) * 160), Lt(q.x, e24.y ?? T, A === 3 ? "#f6d388" : "#b9d0e0", A === 3 ? 12 : 5);
     }
     if (e24.type === "superjump" && (CA(523, 0.34, "triangle", 0.025, 1046), CA(1568, 0.24, "sine", 0.013)), e24.type === "doublejump" && (CA(430, 0.16, "sine", 0.025, 920), Lt(q.x, e24.y - 58, "#85ffd0", 14)), e24.type === "land") {
       rr = 0;
-      if(q.districtId === "oslo" && !gA) LR_OSLO.land(q,e24.y ?? q.floorY);
+      if(q.districtId === "oslo" && !gA) LR_OSLO.bootPrint(q,e24.y ?? q.floorY,true);
       let A = e24.chainStage === 2 && q.chainReady;
       CA(A ? 523 : 100, A ? 0.13 : 0.045, A ? "sine" : "triangle", 0.02, A ? 784 : 100), A && CA(1046, 0.16, "sine", 0.013), Lt(q.x, e24.y ?? T, A ? "#ffe3a4" : "#c0c9d4", A ? 12 : 6);
     }
@@ -23306,6 +23336,9 @@ function tx() {
   let e24 = document.createElement("canvas");
   e24.id = "city", e24.width = bA.width, e24.height = bA.height, e24.setAttribute("aria-hidden", "true"), bA.replaceWith(e24), bA = e24, ag = bA.getContext("2d", { alpha: false }), nt = null;
 }
+function osloWeatherTime(run) {
+  return (run?.time ?? 0) + (run?.won ? Math.max(0,ni) : 0);
+}
 function dQ() {
   return Math.max(0.35, Math.min(1, Vo / 2.25 * (gg.matches ? 0.72 : 1)));
 }
@@ -23337,7 +23370,7 @@ function vu(e24 = false) {
   }
   q?.districtId && ut.foreground(q, eA, UA, gA);
   if (a === "oslo" && !l) {
-    d.save(); d.translate(0,-Kt); LR_OSLO.snow2d(d,eA,kA,UA,r,dQ()*(q.osloTiming?.density ?? 1),gA); d.restore();
+    d.save(); d.translate(0,-Kt); LR_OSLO.snow2d(d,eA,kA,osloWeatherTime(q),r,dQ()*(q.osloTiming?.density ?? 1),gA,true); d.restore();
   }
   for (let E of ze) {
     let I = Math.min(1, E.age / E.life), Q = 1 - (1 - I) ** 3;

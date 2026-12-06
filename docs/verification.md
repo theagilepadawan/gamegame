@@ -1,4 +1,8 @@
-# Version 1.28 — Christmas in Oslo
+# Version 1.29 — Winter wardrobe, parcels and snow
+
+The [Christmas delivery verification record](verification-v129.md) covers the updated game, assets and release.
+
+## Version 1.28 — Christmas in Oslo
 
 The [Oslo verification record](verification-v128.md) covers the seasonal course, delivery, and release.
 

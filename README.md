@@ -4,17 +4,19 @@
 
 This version starts exclusively from the supplied **The-Long-Run-New-York-NBIM-Arcade (1).html**. The source hash is recorded in `BASELINE.json`. All 40 original art, audio, font and identity source assets are preserved byte for byte; the runtime uses new scenery and venue art where described below.
 
+## Version 1.29 — Grete’s Christmas delivery
+
+Choose **Christmas in Oslo** and **Start the delivery**. Jump the wheeled parcels, slide under the hanging garlands and carry Grete’s gift across Oslo to Bankplassen. The signs hang from above and leave an open passage under the lights. Grete sends a delivery note when you clear particular parcels. Returning to Story restores your New York runner and chapter.
+
+Nicolai wears an illustrated garnet coat with shearling trim, embroidered cuffs, brass buttons and leather boots. Layered snow drifts across the harbour and the promenade. Reduced-motion mode keeps the route clear of animated snow.
+
+[Gameplay clip](release/Oslo-v129-delivery.mp4?raw=1) · [Costume and parcel details](release/Oslo-v129-details.jpg?raw=1) · [Nicolai’s run cycle](release/Oslo-v129-run-cycle.webp?raw=1) · [All 32 poses](release/Oslo-v129-costume-poses.png?raw=1) · [Verification](docs/verification-v129.md)
+
+For editing, extract the [game source](release/The-Long-Run-Cutscene-Handoff.zip?raw=1) and [native artwork](release/Oslo-v129-Masters.zip?raw=1) into the same folder. Run `node build.mjs` in the extracted `game/` directory. [Release checksums](release/SHA256SUMS.txt)
+
 ## Version 1.28 — Christmas in Oslo
 
-Choose **Christmas in Oslo** on the title screen, then **Start the delivery**.
-Santa Nicolai carries Grete’s last parcel from Bjørvika to Bankplassen. Jump
-the delivery trolleys, slide under low decorations, or take the raised paths.
-The Christmas chapter is available on a fresh profile. Return to **Story**
-to resume your selected New York chapter and runner.
-
-For the editable project, download both ZIPs and extract them into the same folder. The first includes the game source, tests, runtime artwork and registered Santa animation sheets. The second adds the five native Oslo paintings for editing. Build from the extracted `game/` directory with `node build.mjs`.
-
-[Editable game source](release/The-Long-Run-Cutscene-Handoff.zip?raw=1) · [Native Oslo paintings](release/Oslo-v128-Masters.zip?raw=1) · [Release checksums](release/SHA256SUMS.txt) · [Oslo references](docs/oslo-references.md) · [Verification](docs/verification-v128.md)
+The seasonal chapter introduced the route from Bjørvika past City Hall to Bankplassen, optional elevated paths and a rear-view office arrival. It is available on a fresh profile. [Oslo references](docs/oslo-references.md) · [Original verification](docs/verification-v128.md)
 
 ## Version 1.27 — Jump the spread
 

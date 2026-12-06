@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
+import http from 'node:http';
 import {chromium} from 'playwright';
 
 const url = new URL(process.env.TEST_URL || 'http://127.0.0.1:4181/');
@@ -16,18 +17,24 @@ const browser = await chromium.launch({
 });
 await mkdir(output, {recursive: true});
 const reports = [];
+const expectedTextures = {};
+for (const [key, name] of Object.entries({runner: 'santa-run', flip: 'santa-flip', board: 'santa-board'})) {
+  const source = await readFile(new URL('../assets/oslo-christmas/' + name + '.webp', import.meta.url));
+  expectedTextures[key] = createHash('sha256').update(source).digest('hex');
+}
 
 // Feed the normal keyboard controls at physics-tick precision. No edits to the
 // runner's position, course, collision shapes, shields, timer or finish flags.
-function attachDriver() {
+function attachDriver({slideUnder = true, touchFirstArch = false} = {}) {
   const run = q;
   const step = run.step.bind(run);
   const hit = run.hit.bind(run);
   const pressed = new Set();
   const planned = new Set();
+  const firstArch = run.obstacles.find(o => o.type === 'high');
   let chainJumps = 0, doubleJump = 0;
   const stats = window.osloProbe = {
-    hits: [], jumps: 0, slides: 0, supported: false, actualJump: false,
+    hits: [], clearances: [], quips: [], jumps: 0, slides: 0, supported: false, actualJump: false,
     actualSlide: false, double: false, triple: false, actors: [], obstacles: run.obstacles.length,
   };
   function key(code, down) {
@@ -35,8 +42,20 @@ function attachDriver() {
     if (down) pressed.add(code); else pressed.delete(code);
     window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {code, bubbles: true}));
   }
+  const scanned = new Set(), slides = new Set();
+  const ticker = document.querySelector('#ticker-text');
+  const observer = new MutationObserver(() => {
+    if (q !== run || run.won || run.dead) return observer.disconnect();
+    const box = ticker.getBoundingClientRect(), style = getComputedStyle(ticker);
+    stats.quips.push({text: ticker.textContent, speaker: document.querySelector('#ticker > span').textContent.trim(), time: run.chapterTime, cleared: run.cleared,
+      visible: box.width > 0 && box.height > 0 && box.y < innerHeight && box.bottom > 0 && style.visibility !== 'hidden',
+      fontPixels: parseFloat(style.fontSize)});
+  });
+  observer.observe(ticker, {childList: true, subtree: true, characterData: true});
   run.hit = function (cause) {
-    stats.hits.push({cause, time: this.chapterTime});
+    const body = this.bodyBox();
+    const hazard = this.obstacles.find(o => Pe(body, LR_HAZARDS.body(o, this.x)));
+    stats.hits.push({cause, type: hazard?.type, sliding: this.sliding, time: this.chapterTime});
     return hit(cause);
   };
   run.step = function (dt, slide) {
@@ -58,13 +77,58 @@ function attachDriver() {
       stats.jumps++;
       key('Space', true);
     } else if (this.vy >= 0) key('Space', false);
-    const crouch = obstacle?.type === 'high' && ahead < 58;
-    if (crouch && !pressed.has('ArrowDown')) stats.slides++;
-    key('ArrowDown', crouch);
+    const crouch = slideUnder && obstacle?.type === 'high' && ahead < 58;
+    if (crouch && touchFirstArch && obstacle === firstArch) {
+      // CDP delivers an actual held touch for this crossing.
+      key('ArrowDown', false);
+    } else key('ArrowDown', crouch);
     step(dt, slide);
     if (obstacle && obstacle.x < this.x && this.x < obstacle.x + obstacle.w) {
       if (obstacle.type === 'low' && !this.grounded) stats.actualJump = true;
-      if (obstacle.type === 'high' && this.sliding) stats.actualSlide = true;
+      if (obstacle.type === 'high' && this.sliding) {
+        stats.actualSlide = true;
+        slides.add(obstacle);
+        stats.slides = slides.size;
+      }
+    }
+    // Draw the production prop and current sliding pose in the same world
+    // coordinates on transparent surfaces. The visible runner must fit through
+    // the center of every hanging decoration, including moving ones.
+    if (this.sliding && obstacle?.type === 'high' && !scanned.has(obstacle)
+        && this.x >= obstacle.x + obstacle.w / 2 && this.x <= obstacle.x + obstacle.w * .65) {
+      scanned.add(obstacle);
+      const surface = () => new OffscreenCanvas(Math.ceil(eA), Math.ceil(kA)).getContext('2d');
+      const prop = surface(), runner = surface(), draw = prop.drawImage.bind(prop);
+      const textures = [];
+      prop.drawImage = (image, ...args) => {
+        textures.push({width: image.naturalWidth || image.width, height: image.naturalHeight || image.height});
+        draw(image, ...args);
+      };
+      LR_OSLO_PROPS.obstacle(prop, obstacle, this);
+      const original = d;
+      try { d = runner; MQ(this.x, this.y, 'slide', 0); } finally { d = original; }
+      const start = Math.floor(obstacle.x + obstacle.w * .16), width = Math.floor(obstacle.w * .68);
+      const collision = LR_HAZARDS.body(obstacle, this.x);
+      const top = Math.floor(collision.y - 25), height = Math.ceil(this.y - top);
+      const propPixels = prop.getImageData(start, top, width, height).data;
+      const runnerPixels = runner.getImageData(start, top, width, height).data;
+      let overlap = 0, riderPixels = 0, beamBottom = -1, riderTop = height;
+      for (let i = 3; i < propPixels.length; i += 4) {
+        const row = Math.floor((i >>> 2) / width);
+        if (runnerPixels[i] >= 128) { riderPixels++; riderTop = Math.min(riderTop, row); }
+        if (propPixels[i] >= 128) {
+          beamBottom = Math.max(beamBottom, row);
+          if (runnerPixels[i] >= 128) overlap++;
+        }
+      }
+      const underside = Math.ceil(collision.y + collision.h) + 2;
+      const openPassage = prop.getImageData(Math.floor(obstacle.x), underside, Math.ceil(obstacle.w),
+        Math.floor(this.floorY - underside)).data;
+      let polesOrDecorations = 0;
+      for (let i = 3; i < openPassage.length; i += 4) if (openPassage[i] >= 64) polesOrDecorations++;
+      stats.clearances.push({label: obstacle.label, textures, overlap, riderPixels, polesOrDecorations,
+        paintedBeam: beamBottom >= 0, visualClearance: riderTop - beamBottom - 1,
+        physicsClearance: this.bodyBox().y - (collision.y + collision.h)});
     }
     if (this.flipAge >= 0) stats.double = true;
     if (this.superJumpAge >= 0) stats.triple = true;
@@ -99,6 +163,58 @@ function inspectPan() {
   return {samples: 601, paintedTiles: seen.size, joins: joins.size, largestGap, maxVerticalDrift};
 }
 
+// Compare a real composited game frame with the identical frame drawn without
+// just the snowfall pass. The upper half avoids the HUD and any player poses.
+async function inspectSnow(page) {
+  const live = await page.evaluate(async () => {
+    const next = window.requestAnimationFrame;
+    window.requestAnimationFrame = callback => callback === Ku ? 0 : next(callback);
+    await new Promise(resolve => next(() => next(resolve)));
+    const count = LR_OSLO.count, snow2d = LR_OSLO.snow2d;
+    window.qaSnowLayer = visible => {
+      LR_OSLO.count = visible ? count : () => 0;
+      LR_OSLO.snow2d = visible ? snow2d : () => {};
+      vu();
+    };
+    window.qaResume = () => {
+      LR_OSLO.count = count; LR_OSLO.snow2d = snow2d;
+      window.requestAnimationFrame = next;
+      au = performance.now(); next(Ku);
+      delete window.qaSnowLayer; delete window.qaResume;
+    };
+    return {count: longRun.environment.active.snow, renderer: longRun.renderer,
+      clip: {x: 0, y: Math.round(innerHeight * .19), width: innerWidth, height: Math.floor(innerHeight * .39)}};
+  });
+  try {
+    await page.evaluate(() => qaSnowLayer(true));
+    const visible = await page.screenshot({clip: live.clip});
+    await page.evaluate(() => qaSnowLayer(false));
+    const clear = await page.screenshot({clip: live.clip});
+    const pixels = await page.evaluate(async images => {
+      const bitmaps = await Promise.all(images.map(async base64 => {
+        const blob = new Blob([Uint8Array.from(atob(base64), c => c.charCodeAt(0))], {type: 'image/png'});
+        return createImageBitmap(blob);
+      }));
+      const {width, height} = bitmaps[0];
+      const pixels = bitmaps.map(bitmap => {
+        const ctx = new OffscreenCanvas(width, height).getContext('2d');
+        ctx.drawImage(bitmap, 0, 0); bitmap.close();
+        return ctx.getImageData(0, 0, width, height).data;
+      });
+      const quarters = [0, 0, 0, 0];
+      for (let i = 0; i < pixels[0].length; i += 4) {
+        const brightening = (pixels[0][i] + pixels[0][i+1] + pixels[0][i+2])
+          - (pixels[1][i] + pixels[1][i+1] + pixels[1][i+2]);
+        if (brightening > 60) quarters[Math.floor(((i >>> 2) % width) * 4 / width)]++;
+      }
+      return {quarters, litFraction: quarters.reduce((a, b) => a + b, 0) / (width * height)};
+    }, [visible.toString('base64'), clear.toString('base64')]);
+    assert.ok(live.count > 0 && pixels.quarters.every(n => n >= 5), 'Snow is visibly drawn across the live viewport');
+    assert.ok(pixels.litFraction >= .001, JSON.stringify(pixels));
+    return {renderer: live.renderer, flakes: live.count, ...pixels};
+  } finally { await page.evaluate(() => qaResume()); }
+}
+
 function storySave() {
   return {
     chapters: LR_CH.order.map(id => [id, LR_CH.completed(id)]),
@@ -124,22 +240,29 @@ async function play(profile) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('request', r => { if (/^https?:/.test(r.url())) requests.add(r.url()); });
   const activate = selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
+  let documentServer, navigationUrl = url.href;
   try {
     let documentSha256;
     if (standalone) {
-      // The compiled HTML exceeds Chromium's DevTools response-body cache.
-      // Serve the exact downloaded bytes to this one navigation. Every runtime
-      // request still goes through Chromium and is recorded below.
+      // Host the verified bytes alone. The full release is too large for a
+      // single DevTools interception message; Chromium streams it over HTTP.
       const response = await fetch(url.href);
       assert.equal(response.status, 200);
       const documentBytes = Buffer.from(await response.arrayBuffer());
       documentSha256 = createHash('sha256').update(documentBytes).digest('hex');
       if (process.env.EXPECTED_SHA256) assert.equal(documentSha256, process.env.EXPECTED_SHA256);
-      await page.route(url.href, route => route.fulfill({
-        status: 200, contentType: 'text/html; charset=utf-8', body: documentBytes,
-      }), {times: 1});
+      documentServer = http.createServer((request, response) => {
+        if (request.url !== '/game.html') { response.writeHead(404); response.end(); return; }
+        response.writeHead(200, {'content-type': 'text/html; charset=utf-8', 'content-length': documentBytes.length});
+        response.end(documentBytes);
+      });
+      await new Promise((resolve, reject) => {
+        documentServer.once('error', reject);
+        documentServer.listen(0, '127.0.0.1', resolve);
+      });
+      navigationUrl = 'http://127.0.0.1:' + documentServer.address().port + '/game.html';
     }
-    await page.goto(url.href, {waitUntil: 'load'});
+    await page.goto(navigationUrl, {waitUntil: 'load'});
     await page.waitForFunction(() => window.longRun?.environment.ready && !document.querySelector('#splash') && !document.querySelector('#start').disabled);
     await activate('[data-character="' + profile.runner + '"]');
     const saved = await page.evaluate(storySave);
@@ -148,11 +271,21 @@ async function play(profile) {
     const waitForOslo = () => page.waitForFunction(() => longRun.state === 'playing' && q?.districtId === 'oslo');
     await waitForOslo();
     assert.equal(await page.evaluate(() => q.character), 'nicolai');
+    const textures = await page.evaluate(async () => {
+      if (si !== LR_OSLO.images.runner || ng !== LR_OSLO.images.flip) throw Error('The live runner uses a different atlas');
+      const entries = await Promise.all(['runner', 'flip', 'board'].map(async key => {
+        const image = LR_OSLO.images[key], bytes = await (await fetch(image.currentSrc || image.src)).arrayBuffer();
+        const digest = await crypto.subtle.digest('SHA-256', bytes);
+        return [key, Array.from(new Uint8Array(digest), v => v.toString(16).padStart(2, '0')).join('')];
+      }));
+      return Object.fromEntries(entries);
+    });
+    assert.deepEqual(textures, expectedTextures);
     if (mobile) {
       await activate('#touch-jump');
       await page.waitForFunction(() => !q.grounded);
     }
-    await page.evaluate(attachDriver);
+    await page.evaluate(attachDriver, {touchFirstArch: mobile});
     const panelSweep = await page.evaluate(inspectPan);
     assert.equal(panelSweep.paintedTiles, 6);
     assert.equal(panelSweep.joins, 5);
@@ -166,10 +299,36 @@ async function play(profile) {
       }));
       assert.equal(state.dead, false, JSON.stringify(state));
       samples.push(state);
-      if (name) await page.screenshot({path: output + '/Oslo-v128-' + name + '.png'});
+      if (name) await page.screenshot({path: output + '/Oslo-v129-' + name + '.png'});
       console.log(profile.name, state.time.toFixed(2), 'seconds', state.performance);
     };
     await checkpoint(6.5, mobile ? null : 'opera');
+    const snow = await inspectSnow(page);
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.waitForFunction(() => longRun.environment.active.snow === 0);
+    await page.emulateMedia({reducedMotion: 'no-preference'});
+    await page.waitForFunction(() => longRun.environment.active.snow > 0);
+    snow.reducedMotionStopsLive = true;
+    console.log(profile.name, 'visible snowfall', snow);
+    let touchPassage;
+    if (mobile) {
+      const session = await context.newCDPSession(page);
+      const button = await page.locator('#touch-slide').boundingBox();
+      assert.ok(button && button.height >= 40 && button.width >= 40);
+      await session.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [
+        {x: button.x + button.width / 2, y: button.y + button.height / 2},
+      ]});
+      try {
+        await page.waitForFunction(() => q.dead || (q.sliding && q.obstacles.some(o => o.type === 'high' && o.x < q.x && q.x < o.x + o.w)));
+        touchPassage = await page.evaluate(() => ({sliding: q.sliding, dead: q.dead, time: q.chapterTime}));
+        assert.ok(touchPassage.sliding && !touchPassage.dead);
+        await page.waitForFunction(() => q.dead || q.cleared >= 2);
+        assert.equal(await page.evaluate(() => q.dead), false);
+      } finally {
+        await session.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+        await session.detach();
+      }
+    }
     await checkpoint(35.2, mobile ? 'mobile' : 'city-hall');
     await checkpoint(54);
     await page.waitForFunction(() => q.dead || (q.won && LR_FINISH.actor(q, ni)?.depth > .32), null, {polling: 50});
@@ -183,11 +342,22 @@ async function play(profile) {
     assert.equal(arrival.phase, 'inside');
     assert.ok(arrival.frame >= 4 && arrival.frame <= 11 && arrival.scale < 1 && arrival.y < arrival.floor);
     assert.ok(Math.abs(arrival.x - arrival.door.x) < 50);
-    if (!mobile) await page.screenshot({path: output + '/Oslo-v128-bankplassen.png'});
+    if (!mobile) await page.screenshot({path: output + '/Oslo-v129-bankplassen.png'});
     await page.waitForFunction(() => longRun.state === 'over');
     const result = await page.evaluate(() => ({...osloProbe, won: q.won, cleared: q.cleared, time: q.chapterTime, text: document.querySelector('#results').innerText}));
     assert.equal(result.won, true);
     assert.deepEqual(result.hits, []);
+    assert.equal(result.clearances.length, result.slides);
+    for (const c of result.clearances) {
+      assert.ok(c.textures.length && c.paintedBeam && c.riderPixels > 50, 'Painted overhead and sliding Santa both present');
+      assert.equal(c.polesOrDecorations, 0, c.label + ' paints into the underpass');
+      assert.equal(c.overlap, 0, c.label + ' blocks the Santa slide silhouette');
+      assert.ok(c.visualClearance > 2 && c.physicsClearance > 0, JSON.stringify(c));
+    }
+    for (const [i, text] of ['We value these at cost until someone opens them.', 'Facilities said they could lower our overheads.'].entries()) {
+      const quip = result.quips.find(item => item.text.includes(text));
+      assert.ok(quip?.visible && quip.speaker === 'GRETE' && quip.fontPixels >= 10 && quip.cleared === i + 1, 'Readable commentary after the relevant clear: ' + text);
+    }
     assert.ok(result.double && result.triple, 'Exercised both airborne rotation animations');
     assert.ok(result.actualJump && result.actualSlide, 'Crossed hurdles airborne and garlands sliding');
     assert.ok(result.cleared >= result.obstacles && result.obstacles > 0, 'Cleared the complete authored course');
@@ -195,18 +365,27 @@ async function play(profile) {
     assert.deepEqual(await page.evaluate(storySave), saved);
     await activate('#restart');
     await waitForOslo();
-    // Negative control. Standing still must lose to the first actual hazard.
+    // Replay the same legal jumps but omit slides. The first suspended prop
+    // must stop a standing player even though its center passage looks open.
+    await page.evaluate(attachDriver, {slideUnder: false});
     await page.waitForFunction(() => q.dead && longRun.state === 'over');
-    assert.equal(await page.evaluate(() => q.won), false);
+    const missedSlide = await page.evaluate(() => ({won: q.won, cleared: q.cleared, hits: osloProbe.hits}));
+    assert.equal(missedSlide.won, false);
+    assert.ok(missedSlide.cleared > 0);
+    assert.equal(missedSlide.hits[0]?.type, 'high');
+    assert.equal(missedSlide.hits[0].sliding, false);
     await activate('#home');
     await page.waitForFunction(() => longRun.state === 'home');
     await activate('[data-mode="chapter"]');
     assert.equal(await page.evaluate(() => longRun.character), profile.runner);
     assert.deepEqual(await page.evaluate(storySave), saved);
     assert.deepEqual(errors, []);
-    if (standalone) assert.deepEqual([...requests], [url.href], 'Playable HTML loads entirely from its document');
-    return {profile, documentSha256, result, samples, panelSweep, arrival, idleRetryLost: true, keptStorySave: true, pageErrors: errors};
-  } finally { await context.close(); }
+    if (standalone) assert.deepEqual([...requests], [navigationUrl], 'Playable HTML loads entirely from its document');
+    return {profile, documentSha256, textures, result, samples, snow, touchPassage, panelSweep, arrival, missedSlide, keptStorySave: true, pageErrors: errors};
+  } finally {
+    await context.close();
+    if (documentServer) await new Promise(resolve => documentServer.close(resolve));
+  }
 }
 
 try {

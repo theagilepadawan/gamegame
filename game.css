@@ -952,3 +952,45 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 }
 
 #intro #load-status.oslo-load-error { display: block; font-size: 11px; color: #fff5df; }
+
+/* Grete's delivery updates sit in the retaining wall below the running lane. */
+.stage.playing[data-location="oslo"] #ticker {
+  left: 50%; right: auto; transform: translateX(-50%);
+  width: max-content; max-width: min(84%, 600px); box-sizing: border-box;
+  bottom: max(10px, env(safe-area-inset-bottom)); padding: 6px 12px;
+  gap: 8px; border-radius: 5px; background: #102132e8; color: #fff4e1;
+}
+.stage[data-location="oslo"] #ticker > span {
+  display: inline-flex; flex: none; color: #f1d2a3;
+  font-size: 9px; line-height: 1; letter-spacing: .12em;
+  padding-right: 8px; border-right: 1px solid #e6c59866;
+}
+.stage[data-location="oslo"] #ticker > span::before { display: none; }
+.stage[data-location="oslo"] #ticker-text {
+  color: #fff5e6; font-size: clamp(10px, 1vw, 14px);
+  line-height: 1.25; white-space: normal; text-align: left;
+}
+@media (max-height: 560px) {
+  .stage.playing[data-location="oslo"] #ticker {
+    max-width: 64%; bottom: max(3px, env(safe-area-inset-bottom));
+    padding: 3px 7px; gap: 5px;
+  }
+  .stage[data-location="oslo"] #ticker > span { font-size: 7px; padding-right: 5px; }
+}
+.stage[data-play-mode="oslo"]:not(.playing) #ticker { display: none; }
+.stage[data-play-mode="oslo"]:not(.playing) .now-playing {
+  top: max(64px, calc(env(safe-area-inset-top) + 52px)); bottom: auto;
+}
+.oslo-menu-runner {
+  position: absolute; right: 7%; bottom: -1%;
+  width: min(57vh, 42vw, 512px); aspect-ratio: 1;
+  background-repeat: no-repeat; background-size: 400% 300%;
+  background-position: 66.6667% 50%;
+  filter: drop-shadow(2px 4px 2px #19253d55);
+}
+.oslo-cover:has(.oslo-menu-runner[style])::before {
+  content: ""; position: absolute; right: calc(7% + min(28.5vh, 21vw, 256px)); bottom: 5%;
+  width: min(14vh, 10vw, 110px); height: min(1.5vh, 10px);
+  transform: translateX(50%); border-radius: 50%;
+  background: #24344c66; filter: blur(3px);
+}

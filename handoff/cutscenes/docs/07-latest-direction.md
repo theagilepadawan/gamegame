@@ -1,5 +1,9 @@
 # Latest user direction
 
+## Version 1.29
+
+Use the current generated costume sheets for Santa Nicolai, including the registered leap, slide, turn and rear-view poses. The Christmas parcel art and freely suspended overhead ornaments establish the scale and visual language for delivery props. In gameplay, a trolley calls for a jump and a hanging obstacle calls for a slide. Follow the current landmark sequence and steady camera. Use `game/docs/verification-v129.md` and the corresponding gameplay captures when reviewing the actual release.
+
 ## Version 1.28
 
 Christmas in Oslo is a separate playable chapter. Its original painted panels connect Bjørvika, the waterfront and Bankplassen at blue hour. Santa Nicolai uses the approved runner's registered poses. Current visual sources and production notes are in `game/assets/oslo/`, `game/assets/oslo-christmas/` and `game/docs/oslo-references.md`. See `game/docs/verification-v128.md` for the checks performed.

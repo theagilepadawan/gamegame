@@ -4,7 +4,7 @@
 Requires Node.js 20+, Python 3 and Pillow. Run npm run build / npm test first.
 This stages the editable game, exports native art and verifies an offline
 rebuild. When the single download exceeds the Git per-file limit, publish
-the source and painting masters as two regular ZIPs.
+a source ZIP and native-art ZIPs that extract into the same directory.
 """
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -75,9 +75,8 @@ def source_only_instructions(metadata):
     expected = metadata['expectedStandalone']
     return f'''# Build and play this complete source handoff
 
-This ZIP contains all editable source, native artwork, tests, audio and production
-references. To keep the download smaller, it stores the source and native
-artwork once and omits the duplicate compiled HTML. The separately delivered
+This distribution contains the editable source, native artwork, tests, audio and
+production references. The compiled game is reproducible from the source. The separately delivered
 `The-Long-Run-NBIM.zip` contains the ready-to-play HTML.
 
 ## Recreate the exact standalone game
@@ -107,11 +106,30 @@ Browser tests use Playwright and require the separate test dependency setup;
 playing or building the game does not.
 
 `HANDOFF-METADATA.json` records `playableIncluded: false`, the verified rebuild
-and every build-input hash. `FILES-SHA256.json` covers all files in this ZIP.
+and every build-input hash. `FILES-SHA256.json` covers the complete source distribution.
 '''
 
 
-def finalize_handoff(stage, output, metadata, max_archive_bytes=MAX_ARCHIVE_BYTES):
+def partition_native_art(stage, masters, archive, limit):
+    """Use the actual compressed sizes from the single complete download."""
+    parts = []
+    size = limit
+    for path in sorted(masters):
+        name = path.relative_to(stage.parent).as_posix()
+        info = archive.getinfo(name)
+        # Budget both file headers, encoded path names and the archive footer.
+        entry_bytes = info.compress_size + 128 + 2 * len(name.encode('utf-8'))
+        if entry_bytes + 128 >= limit:
+            raise ValueError(f'One native art file exceeds the Git file limit: {name}')
+        if size + entry_bytes >= limit:
+            parts.append([])
+            size = 128
+        parts[-1].append(path)
+        size += entry_bytes
+    return parts
+
+
+def finalize_handoff(stage, output, metadata, native_sources, max_archive_bytes=MAX_ARCHIVE_BYTES):
     proof = metadata.get('sourceRebuild', {})
     assert proof.get('verified') is True and proof.get('sha256') == metadata['playableSha256'], \
         'Verify the staged-source rebuild before packaging a handoff'
@@ -147,27 +165,29 @@ def finalize_handoff(stage, output, metadata, max_archive_bytes=MAX_ARCHIVE_BYTE
                         raise ValueError(f"Complete archive member differs: {item['path']}")
                 if len(archive.namelist()) != len(manifest) + 1:
                     raise ValueError('Unexpected complete source archive contents')
+                parts = partition_native_art(stage, native_sources, archive, max_archive_bytes)
+            if not parts:
+                raise ValueError("No authoring masters available for the companion ZIP")
             primary.replace(combined)
-            masters = {p for p in paths if p.is_relative_to(stage / 'game/assets/oslo/masters')}
-            if not masters:
-                raise ValueError("Native painting masters missing from the source stage")
             tag = ''.join(metadata['gameVersion'].split('.')[:2])
-            extra = Path(tmp) / f'Oslo-v{tag}-Masters.zip'
-            write_archive(stage, extra, masters)
-            metadata['nativeArtPackage'] = {
-                'filename': extra.name, 'bytes': extra.stat().st_size, 'sha256': sha(extra),
-                'files': len(masters), 'directory': 'game/assets/oslo/masters'
-            }
-            instructions = (stage / 'playable' / 'BUILD-AND-PLAY.md')
-            with instructions.open('a') as document:
-                document.write(
-                    f"\n## Edit the native Oslo paintings\n\nExtract `{extra.name}` alongside the "
-                    "main source ZIP. Both ZIPs expand into the same project folder. The main ZIP "
-                    "builds and runs on its own. The companion holds the original paintings "
-                    "under `game/assets/oslo/masters/`.\n")
+            metadata['nativeArtPackages'] = []
+            for number, part in enumerate(parts, start=1):
+                suffix = '' if number == 1 else f'-{number:02d}'
+                extra = Path(tmp) / f'Oslo-v{tag}-Masters{suffix}.zip'
+                write_archive(stage, extra, part)
+                metadata['nativeArtPackages'].append({
+                    'filename': extra.name, 'bytes': extra.stat().st_size,
+                    'sha256': sha(extra), 'files': len(part)
+                })
+                outputs.append(extra)
+            with (stage / 'playable' / 'BUILD-AND-PLAY.md').open('a') as document:
+                document.write("\n## Edit the native artwork\n\nExtract these ZIPs alongside the "
+                               "main source ZIP. They share a project folder. The main ZIP "
+                               "contains all game runtime textures and builds on its own.\n\n")
+                for info in metadata['nativeArtPackages']:
+                    document.write(f"- `{info['filename']}` · SHA-256 `{info['sha256']}`\n")
             manifest = write_metadata_and_manifest(stage, metadata)
-            write_archive(stage, primary, paths - masters)
-            outputs.append(extra)
+            write_archive(stage, primary, paths - native_sources)
         outputs.append(primary)
         expected_hashes = {f"{stage.name}/{i['path']}": i['sha256'] for i in manifest}
         expected_hashes[f'{stage.name}/FILES-SHA256.json'] = sha(stage / 'FILES-SHA256.json')
@@ -187,7 +207,7 @@ def finalize_handoff(stage, output, metadata, max_archive_bytes=MAX_ARCHIVE_BYTE
     return {'archive': str(output), 'bytes': output.stat().st_size, 'sha256': sha(output),
             'files': len(manifest) + 1, 'folder': str(stage),
             'completeSource': str(combined or output), 'completeSourceSha256': sha(combined or output),
-            'playableIncluded': False, 'nativeArtPackage': metadata.get('nativeArtPackage'),
+            'playableIncluded': False, 'nativeArtPackages': metadata.get('nativeArtPackages', []),
             'sourceRebuildVerified': True, 'standaloneSha256': metadata['playableSha256']}
 
 
@@ -407,12 +427,23 @@ for name, relative in captures.items():
     url = f'https://github.com/theagilepadawan/gamegame/raw/{legacy_revision}/{relative}'
     legacy_notes.append(f'| [{name}]({url}) | `{sha(path)}` |')
 (refs / 'gameplay').mkdir(parents=True, exist_ok=True)
-copy(ROOT / 'release' / 'Oslo-v128-browser.json', refs / 'gameplay' / 'Oslo-v128-browser.json')
+release_tag = version_tag.replace('.', '')
+report_name = f'Oslo-v{release_tag}-browser.json'
+report_path = ROOT / 'release' / report_name
+reports = json.loads(report_path.read_text())
+if not reports.get('standalone') or not reports.get('reports') or any(
+    row.get('documentSha256') != source_rebuild['sha256'] for row in reports['reports']
+):
+    raise ValueError('Browser verification must cover the current standalone bytes')
+copy(report_path, refs / 'gameplay' / report_name)
 (refs / 'gameplay' / 'NEW-YORK-STILLS.md').write_text('\n'.join(legacy_notes) + '\n')
 captures = {'central-park-gameplay.png': captures['central-park-gameplay.png']}
 for scene in ['opera', 'city-hall', 'bankplassen', 'mobile']:
-    name = f'Oslo-v128-{scene}.png'
+    name = f'Oslo-v{release_tag}-{scene}.png'
     captures[name] = f'release/{name}'
+for capture in sorted((ROOT / 'release').glob(f'Oslo-v{release_tag}-*')):
+    if capture.suffix.lower() in {'.png', '.jpg', '.jpeg', '.webp'}:
+        captures[capture.name] = f'release/{capture.name}'
 stage_notes = list(STAGE.glob('*.md')) + list(STAGE.glob('*.json')) + list((STAGE / 'docs').glob('*.md'))
 for name, relative in captures.items():
     p = ROOT / relative
@@ -443,7 +474,7 @@ motion_revision = '99df76e9292e7d04f571f5da957101b55d48ce14'
 motion_notes = ['# Optional motion recordings', '',
     'The complete animations, native keyframes and renderer are included in game/.',
     'Use the following links to download the two earlier reference recordings.',
-    'The supplied in-game gift film and its native source remain inside this ZIP.', '',
+    'The distribution includes the supplied in-game gift film and its original native source.', '',
     '| Recording | Bytes | SHA-256 |', '|---|---:|---|']
 for name in ['Nicolai-v121-boarding.mp4', 'Nicolai-v122-office-entry.mp4']:
     p = ROOT / 'release' / name
@@ -476,6 +507,7 @@ for name, original in audio.items():
 metadata = {
     'gameVersion': json.loads((ROOT / 'package.json').read_text())['version'],
     'sourceBranch': subprocess.check_output(['git', 'branch', '--show-current'], cwd=ROOT, text=True).strip(),
+    'checkoutHeadAtPackaging': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
     'repository': 'https://github.com/theagilepadawan/gamegame',
     'sourceSnapshot': 'The exact packaged game/ tree; individual file hashes in FILES-SHA256.json',
     'playableSha256': sha(playable),
@@ -488,7 +520,7 @@ metadata = {
     'packagedAssetCountIncludingBaseline': len(used),
     'included': ['Current editable game source', 'Self-contained playable HTML', 'Native production sprites, detailed city tiles and current prop atlas',
                  'Restored warm Midtown lossless paintings, native finance-obstacle atlas, stone material, chapter-map runner strips and authoring notes',
-                 'Oslo native paintings, full registered Santa wardrobe and baked textures, editable generator scripts and Christmas chapter',
+                 'Oslo landmark paintings, native Santa illustration sheets, registered runtime sprites, illustrated parcel props and their source materials',
                  'Oslo gameplay stills for the Opera, City Hall, Bankplassen and mobile',
                  'Location index linking to exact native game assets without duplicate city-art copies',
                  'Nine runtime audio sources, including the mixed GDL ring, plus untouched supplied ring recordings, indexed without duplicate files',
@@ -501,4 +533,13 @@ metadata = {
                     'Original inline office/host reference photographs were not exposed as downloadable local files',
                     'No rejected cartoon runner study, alternate Park artwork, retired city-block/venue-island art, low-detail v1.8 city sheets or superseded prop variants'],
 }
-print(json.dumps(finalize_handoff(STAGE, OUT, metadata), indent=2))
+# Runtime textures and the original baseline required by the tests stay in
+# the primary ZIP. Authoring-only media can travel separately without changing
+# a native file, its relative path, or the playable reconstruction.
+native_sources = {
+    path for path in (game / 'assets').rglob('*')
+    if path.is_file() and path.suffix.lower() in {
+        '.png', '.webp', '.jpg', '.jpeg', '.mp3', '.mp4', '.wav', '.tif', '.tiff', '.psd', '.ora'
+    } and path.relative_to(game).as_posix() not in used
+}
+print(json.dumps(finalize_handoff(STAGE, OUT, metadata, native_sources), indent=2))
