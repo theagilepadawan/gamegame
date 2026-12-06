@@ -1,0 +1,396 @@
+{
+  "standalone": true,
+  "documentPath": "release/The-Long-Run-NBIM.html",
+  "documentSha256": "878f6d46a240b69e136ef8dd9ae7bba95bfb67998eff9579dab9a8aceeef83db",
+  "chromium": "156.0.8078.79",
+  "reports": [
+    {
+      "profile": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 810,
+        "touch": false,
+        "reduced": false
+      },
+      "route": {
+        "controls": "keyboard",
+        "jumps": 6,
+        "slides": 5,
+        "cleared": 11
+      },
+      "art": [
+        {
+          "layer": ".oslo-gift-base",
+          "width": 704,
+          "height": 704,
+          "sha256": "37e2bef3d569d86fa343b8e539bf5f0654d7720488431cbf420787c3d4701aae"
+        },
+        {
+          "layer": ".oslo-gift-lid",
+          "width": 704,
+          "height": 704,
+          "sha256": "785b25a8ca11d545af310040037f46aabfcdd3a1c5d471213a4d450ba96cdc71"
+        }
+      ],
+      "closed": {
+        "width": 1440,
+        "height": 810,
+        "boxes": {
+          "#result-heading": {
+            "x": 485,
+            "y": 191.421875,
+            "right": 955,
+            "bottom": 243.609375,
+            "width": 470,
+            "height": 52.1875,
+            "hit": true,
+            "hitId": "result-heading"
+          },
+          "#home": {
+            "x": 565,
+            "y": 555.53125,
+            "right": 875,
+            "bottom": 602.53125,
+            "width": 310,
+            "height": 47,
+            "hit": true,
+            "hitId": "home"
+          },
+          "#restart": {
+            "x": 666.640625,
+            "y": 612.53125,
+            "right": 773.359375,
+            "bottom": 644.53125,
+            "width": 106.71875,
+            "height": 32,
+            "hit": true,
+            "hitId": "restart"
+          },
+          "#oslo-open-gift": {
+            "x": 613.75,
+            "y": 292.359375,
+            "right": 826.25,
+            "bottom": 532.859375,
+            "width": 212.5,
+            "height": 240.5,
+            "hit": true,
+            "hitId": "oslo-open-gift"
+          }
+        },
+        "heading": "God jul!"
+      },
+      "opened": {
+        "width": 1440,
+        "height": 810,
+        "boxes": {
+          "#result-heading": {
+            "x": 485,
+            "y": 191.421875,
+            "right": 955,
+            "bottom": 243.609375,
+            "width": 470,
+            "height": 52.1875,
+            "hit": true,
+            "hitId": "result-heading"
+          },
+          "#home": {
+            "x": 565,
+            "y": 555.53125,
+            "right": 875,
+            "bottom": 602.53125,
+            "width": 310,
+            "height": 47,
+            "hit": true,
+            "hitId": "home"
+          },
+          "#restart": {
+            "x": 666.640625,
+            "y": 612.53125,
+            "right": 773.359375,
+            "bottom": 644.53125,
+            "width": 106.71875,
+            "height": 32,
+            "hit": true,
+            "hitId": "restart"
+          },
+          "#oslo-gift-code": {
+            "x": 603.171875,
+            "y": 496.859375,
+            "right": 836.828125,
+            "bottom": 530.859375,
+            "width": 233.65625,
+            "height": 34,
+            "hit": true,
+            "hitId": "oslo-gift-code"
+          }
+        },
+        "heading": "God jul!"
+      },
+      "activations": [
+        "Enter",
+        "Space",
+        "pointer"
+      ],
+      "codeDigest": "1a91e68c4a4eb2377b02480f5b2650217d0fe2b8fe6544f7656c4d1e99237add",
+      "revealedUtf8Bytes": 20,
+      "codePoints": 20,
+      "exactCharacters": true,
+      "embeddedContent": {
+        "plainTextAbsent": true,
+        "base64Present": true
+      },
+      "hiddenUntilActivation": true,
+      "copySelection": true,
+      "replayResets": true,
+      "declineToMenu": true,
+      "failureHasNoGift": true,
+      "reducedMotionVerified": false,
+      "pageErrors": []
+    },
+    {
+      "profile": {
+        "name": "phone",
+        "width": 740,
+        "height": 360,
+        "touch": true,
+        "reduced": true
+      },
+      "route": {
+        "controls": "touch",
+        "jumps": 6,
+        "slides": 5,
+        "cleared": 11
+      },
+      "art": [
+        {
+          "layer": ".oslo-gift-base",
+          "width": 704,
+          "height": 704,
+          "sha256": "37e2bef3d569d86fa343b8e539bf5f0654d7720488431cbf420787c3d4701aae"
+        },
+        {
+          "layer": ".oslo-gift-lid",
+          "width": 704,
+          "height": 704,
+          "sha256": "785b25a8ca11d545af310040037f46aabfcdd3a1c5d471213a4d450ba96cdc71"
+        }
+      ],
+      "closed": {
+        "width": 740,
+        "height": 360,
+        "boxes": {
+          "#result-heading": {
+            "x": 375.65625,
+            "y": 129.875,
+            "right": 679.984375,
+            "bottom": 158.671875,
+            "width": 304.328125,
+            "height": 28.796875,
+            "hit": true,
+            "hitId": "result-heading"
+          },
+          "#home": {
+            "x": 375.65625,
+            "y": 187.65625,
+            "right": 679.984375,
+            "bottom": 223.65625,
+            "width": 304.328125,
+            "height": 36,
+            "hit": true,
+            "hitId": "home"
+          },
+          "#restart": {
+            "x": 480.21875,
+            "y": 228.65625,
+            "right": 575.421875,
+            "bottom": 256.65625,
+            "width": 95.203125,
+            "height": 28,
+            "hit": true,
+            "hitId": "restart"
+          },
+          "#oslo-open-gift": {
+            "x": 124.234375,
+            "y": 100.484375,
+            "right": 281.828125,
+            "bottom": 286.078125,
+            "width": 157.59375,
+            "height": 185.59375,
+            "hit": true,
+            "hitId": "oslo-open-gift"
+          }
+        },
+        "heading": "God jul!"
+      },
+      "opened": {
+        "width": 740,
+        "height": 360,
+        "boxes": {
+          "#result-heading": {
+            "x": 375.65625,
+            "y": 129.875,
+            "right": 679.984375,
+            "bottom": 158.671875,
+            "width": 304.328125,
+            "height": 28.796875,
+            "hit": true,
+            "hitId": "result-heading"
+          },
+          "#home": {
+            "x": 375.65625,
+            "y": 187.65625,
+            "right": 679.984375,
+            "bottom": 223.65625,
+            "width": 304.328125,
+            "height": 36,
+            "hit": true,
+            "hitId": "home"
+          },
+          "#restart": {
+            "x": 480.21875,
+            "y": 228.65625,
+            "right": 575.421875,
+            "bottom": 256.65625,
+            "width": 95.203125,
+            "height": 28,
+            "hit": true,
+            "hitId": "restart"
+          },
+          "#oslo-gift-code": {
+            "x": 104.25,
+            "y": 250.078125,
+            "right": 301.796875,
+            "bottom": 284.078125,
+            "width": 197.546875,
+            "height": 34,
+            "hit": true,
+            "hitId": "oslo-gift-code"
+          }
+        },
+        "heading": "God jul!"
+      },
+      "compactClosed": {
+        "width": 568,
+        "height": 320,
+        "boxes": {
+          "#result-heading": {
+            "x": 288.03125,
+            "y": 109.875,
+            "right": 532.140625,
+            "bottom": 138.671875,
+            "width": 244.109375,
+            "height": 28.796875,
+            "hit": true,
+            "hitId": "result-heading"
+          },
+          "#home": {
+            "x": 288.03125,
+            "y": 164.421875,
+            "right": 532.140625,
+            "bottom": 200.421875,
+            "width": 244.109375,
+            "height": 36,
+            "hit": true,
+            "hitId": "home"
+          },
+          "#restart": {
+            "x": 362.484375,
+            "y": 205.421875,
+            "right": 457.6875,
+            "bottom": 233.421875,
+            "width": 95.203125,
+            "height": 28,
+            "hit": true,
+            "hitId": "restart"
+          },
+          "#oslo-open-gift": {
+            "x": 79.984375,
+            "y": 87.203125,
+            "right": 221.171875,
+            "bottom": 256.390625,
+            "width": 141.1875,
+            "height": 169.1875,
+            "hit": true,
+            "hitId": "oslo-open-gift"
+          }
+        },
+        "heading": "God jul!"
+      },
+      "compactOpened": {
+        "width": 568,
+        "height": 320,
+        "boxes": {
+          "#result-heading": {
+            "x": 288.03125,
+            "y": 109.875,
+            "right": 532.140625,
+            "bottom": 138.671875,
+            "width": 244.109375,
+            "height": 28.796875,
+            "hit": true,
+            "hitId": "result-heading"
+          },
+          "#home": {
+            "x": 288.03125,
+            "y": 164.421875,
+            "right": 532.140625,
+            "bottom": 200.421875,
+            "width": 244.109375,
+            "height": 36,
+            "hit": true,
+            "hitId": "home"
+          },
+          "#restart": {
+            "x": 362.484375,
+            "y": 205.421875,
+            "right": 457.6875,
+            "bottom": 233.421875,
+            "width": 95.203125,
+            "height": 28,
+            "hit": true,
+            "hitId": "restart"
+          },
+          "#oslo-gift-code": {
+            "x": 51.796875,
+            "y": 220.390625,
+            "right": 249.34375,
+            "bottom": 254.390625,
+            "width": 197.546875,
+            "height": 34,
+            "hit": true,
+            "hitId": "oslo-gift-code"
+          }
+        },
+        "heading": "God jul!"
+      },
+      "activations": [
+        "touch"
+      ],
+      "codeDigest": "1a91e68c4a4eb2377b02480f5b2650217d0fe2b8fe6544f7656c4d1e99237add",
+      "revealedUtf8Bytes": 20,
+      "codePoints": 20,
+      "exactCharacters": true,
+      "embeddedContent": {
+        "plainTextAbsent": true,
+        "base64Present": true
+      },
+      "hiddenUntilActivation": true,
+      "copySelection": true,
+      "replayResets": true,
+      "declineToMenu": true,
+      "failureHasNoGift": true,
+      "reducedMotionVerified": true,
+      "pageErrors": []
+    }
+  ],
+  "newYork": {
+    "district": "midtown",
+    "won": true,
+    "cleared": 14,
+    "keyboardInputs": 9,
+    "giftHidden": true,
+    "codeEmpty": true,
+    "nextChapterFocused": true,
+    "progressAwarded": true
+  }
+}
