@@ -209,7 +209,10 @@
     ctx.restore(); return true;
   }
   function front(ctx, run, width, age = 0) {
-    if (run?.districtId === "oslo") return;
+    if (run?.districtId === "oslo") {
+      if (!reduce.matches) LR_OSLO.doorFront(ctx,run,age);
+      return;
+    }
     if (!ready(run)) return;
     const gate = gateFor(run), {info, left, floor} = gate, s = info.scale;
     if (left > width + 30 || left + 1536 * s < -30) return;

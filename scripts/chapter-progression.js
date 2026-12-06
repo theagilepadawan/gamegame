@@ -10,8 +10,8 @@
   function read() { try { var value = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(value) ? value.filter(function (id) { return ORDER.indexOf(id) >= 0; }) : []; } catch (e) { return []; } }
   function write(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} }
   var prev = function (id) { var i = ORDER.indexOf(id); return i > 0 ? ORDER[i - 1] : null; };
-  // each chapter's soundtrack: Opening Bell keeps the original, Midtown charges, Central Park ends gracefully
-  var TRACKS = { midtown: "assets/original-19.mp3", park: "assets/original-20.mp3" };
+  // Opening Bell keeps the main soundtrack. Each other chapter selects its own recording.
+  var TRACKS = { midtown: "assets/original-19.mp3", park: "assets/original-20.mp3", oslo: "assets/audio/winter-level-chorus.mp3" };
   var CH = window.LR_CH = {
     order: ORDER,
     // at the start of every run, before the music starts: the right track for where the run is

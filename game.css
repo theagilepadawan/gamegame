@@ -922,37 +922,6 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 .film-controls button[hidden]{display:none}
 @media(max-height:440px){.film-frame{width:min(1050px,100%);padding-top:12px;padding-bottom:8px;gap:8px}.film-frame video{max-height:calc(100dvh - 72px)}.film-controls p{font-size:12px}.film-controls button{min-height:36px}}
 
-/* Winter chapter selection. The postcard uses the same Opera painting as the run. */
-.oslo-cover, #intro .oslo-title { display: none; }
-[data-play-mode="oslo"] .oslo-cover {
-  display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(90deg, #0a1833ef, #10213ada 28%, #12244380 52%, transparent 80%),
-    url("assets/oslo/opera-postcard.webp") center / cover no-repeat, #142d45;
-}
-[data-play-mode="oslo"] #intro h1.marquee,
-[data-play-mode="oslo"] #home-caption,
-[data-play-mode="oslo"] #home-hi { display: none; }
-[data-play-mode="oslo"] #intro { top: 22%; }
-[data-play-mode="oslo"] #intro .oslo-title {
-  display: block; margin: 0 0 .2em; color: #fff5df; font: 500 clamp(44px, 7vw, 112px)/.88 Georgia, serif;
-  letter-spacing: -.06em; text-shadow: 0 3px 18px #14253970;
-}
-#intro .oslo-title em { color: #f2d5a4; font-weight: 400; }
-[data-play-mode="oslo"] #intro #chapter-description { max-width: 36ch; color: #fff5df; }
-#intro [data-mode="oslo"].selected { background: #e8c896; border-color: #f9dfb7; color: #193348; }
-[data-play-mode="oslo"] #intro #start { background: #f1d9ae; color: #12243c; box-shadow: 3px 4px 0 #996642; }
-@media (max-height: 560px) and (orientation: landscape) {
-  #intro .mode-switch { flex-wrap: nowrap; }
-  #intro .mode-switch button { padding-inline: clamp(6px, 1.6vw, 14px); white-space: nowrap; }
-  [data-play-mode="oslo"] #intro { top: 20%; max-width: 63%; width: 380px; }
-  [data-play-mode="oslo"] #intro .oslo-title { font-size: clamp(31px, 11vh, 58px); }
-}
-@media (max-height: 560px) and (orientation: landscape) {
-  .stage[data-play-mode="oslo"] #intro #start { width: min(270px, 48vw); }
-}
-
-#intro #load-status.oslo-load-error { display: block; font-size: 11px; color: #fff5df; }
-
 /* Grete's delivery updates sit in the retaining wall below the running lane. */
 .stage.playing[data-location="oslo"] #ticker {
   left: 50%; right: auto; transform: translateX(-50%);
@@ -981,16 +950,127 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 .stage[data-play-mode="oslo"]:not(.playing) .now-playing {
   top: max(64px, calc(env(safe-area-inset-top) + 52px)); bottom: auto;
 }
-.oslo-menu-runner {
-  position: absolute; right: 7%; bottom: -1%;
-  width: min(57vh, 42vw, 512px); aspect-ratio: 1;
-  background-repeat: no-repeat; background-size: 400% 300%;
-  background-position: 66.6667% 50%;
-  filter: drop-shadow(2px 4px 2px #19253d55);
+/* The seasonal home is an illustrated postcard of the delivery's departure point. */
+.title-actions { display: contents; }
+.oslo-cover, #intro .oslo-title, #oslo-greet, .oslo-route, .oslo-greeting { display: none; }
+.stage[data-play-mode="oslo"] {
+  --cast-right: 5%; --cast-base: 1.8%;
+  --cast-size: min(67vh, 46vw, 600px);
+  --winter-left: max(6.5%, calc(env(safe-area-inset-left) + 20px));
+  --winter-gold: #edc990;
 }
-.oslo-cover:has(.oslo-menu-runner[style])::before {
-  content: ""; position: absolute; right: calc(7% + min(28.5vh, 21vw, 256px)); bottom: 5%;
-  width: min(14vh, 10vw, 110px); height: min(1.5vh, 10px);
-  transform: translateX(50%); border-radius: 50%;
-  background: #24344c66; filter: blur(3px);
+[data-play-mode="oslo"] .oslo-cover {
+  display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, #081525eb 0%, #10243acc 24%, #14283f66 46%, transparent 70%),
+    linear-gradient(0deg, #091a2f8c, transparent 23%),
+    url("assets/oslo/opera-postcard.webp") center / cover no-repeat, #142d45;
+}
+.oslo-menu-cast {
+  position: absolute; right: var(--cast-right); bottom: var(--cast-base);
+  width: var(--cast-size); aspect-ratio: 1;
+}
+.oslo-menu-cast::before {
+  content: ""; position: absolute; left: 35%; bottom: 5.7%; width: 34%; height: 2.9%;
+  background: #28365370; border-radius: 50%; filter: blur(3px);
+}
+.oslo-menu-runner {
+  position: absolute; inset: 0; background-repeat: no-repeat; background-size: 400% 200%;
+  filter: drop-shadow(1px 2px 1px #19253d4d);
+}
+.oslo-parcel {
+  position: absolute; right: 15%; bottom: 5.7%; width: 12%; aspect-ratio: 226 / 256;
+  background-repeat: no-repeat; background-size: 456.64% 321.09%; background-position: .248% 99.65%;
+  filter: drop-shadow(1px 3px 1px #22314994);
+}
+.oslo-menu-snow { z-index: 3; pointer-events: none; }
+[data-play-mode="oslo"] #intro h1.marquee, [data-play-mode="oslo"] #home-caption,
+[data-play-mode="oslo"] #home-hi { display: none; }
+[data-play-mode="oslo"] #intro {
+  left: var(--winter-left); top: 47%; transform: translateY(-50%);
+  width: min(47vw, 640px); max-width: none; opacity: 1;
+}
+[data-play-mode="oslo"] #intro .oslo-title {
+  display: block; margin: 0; color: #fff3dc; font: 400 clamp(66px, 7.6vw, 120px)/.85 Georgia, serif;
+  letter-spacing: -.073em; text-shadow: 0 2px 22px #13203366;
+}
+#intro .oslo-title em { color: var(--winter-gold); font-weight: 400; }
+[data-play-mode="oslo"] #intro #chapter-description {
+  display: block; color: #fff7e7; margin: clamp(14px,2vh,25px) 0 16px; min-height: 0;
+  max-width: 37ch; font: 400 clamp(13px,1.08vw,17px)/1.5 var(--sans); letter-spacing: 0;
+}
+[data-play-mode="oslo"] #intro .mode-switch { margin: 0 0 18px; gap: 5px; }
+[data-play-mode="oslo"] #intro .mode-switch button {
+  min-height: 30px; padding: 5px 13px; background: #112337c9; font-size: 11px;
+  color: #e8e7df; border: 1px solid #d1d5cf52; box-shadow: none; white-space: nowrap;
+}
+[data-play-mode="oslo"] #intro [data-mode="oslo"].selected {
+  color: #ffe1a9; border-color: #dbbf8bba; background: #2a2e30d6;
+}
+[data-play-mode="oslo"] .title-actions { display: flex; align-items: center; gap: 16px; }
+[data-play-mode="oslo"] #intro #start {
+  width: min(260px, 27vw); min-height: 48px; margin: 0; padding: 11px 19px; gap: 8px;
+  background: #f3d9aa; color: #16293a; border: 1px solid #f8e6c4;
+  border-radius: 7px; box-shadow: 0 3px 0 #85664c; font-size: 14px;
+}
+[data-play-mode="oslo"] #start-label { white-space: nowrap; }
+[data-play-mode="oslo"] #intro #start:hover { background: #ffe6bd; }
+[data-play-mode="oslo"] #oslo-greet {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  padding: 0 5px; border: 0; background: transparent; color: #fff1d7;
+  font: 500 13px/1.2 var(--sans); text-decoration: underline; text-decoration-color: #e6ca9880;
+  text-underline-offset: 5px; white-space: nowrap;
+}
+#oslo-greet:focus-visible { outline: 2px solid #f7d196; outline-offset: 2px; }
+[data-play-mode="oslo"] #oslo-greet:hover { color: #ffe1aa; text-decoration-color: currentColor; }
+[data-play-mode="oslo"] #intro #load-status { display: none; }
+[data-play-mode="oslo"] #intro:has(#start:disabled) #load-status,
+[data-play-mode="oslo"] #intro #load-status.is-hint,
+[data-play-mode="oslo"] #intro #load-status.oslo-load-error { display: block; color: #fff2de; font-size: 12px; }
+[data-play-mode="oslo"] .oslo-route {
+  position: absolute; z-index: 4; left: var(--winter-left); bottom: max(5.5%, env(safe-area-inset-bottom));
+  display: flex; align-items: center; padding: 0; margin: 0; list-style: none; pointer-events: none;
+  color: #fff1d8; text-shadow: 0 1px 5px #101d30; font: 500 12px/1.3 var(--sans);
+}
+.oslo-route li { display: flex; align-items: center; }
+.oslo-route li::before {
+  content: ""; width: 5px; height: 5px; border: 1px solid #edce98;
+  border-radius: 50%; margin-right: 7px;
+}
+.oslo-route li:last-child::before { background: #edce98; }
+.oslo-route li + li::before { margin-left: 8px; }
+.oslo-route li:not(:last-child)::after {
+  content: ""; width: clamp(15px,2.5vw,46px); height: 1px; margin-left: 9px; background: #dac39985;
+}
+[data-play-mode="oslo"] .oslo-greeting:not(:empty) {
+  display: block; position: absolute; z-index: 4; pointer-events: none;
+  right: calc(var(--cast-right) + var(--cast-size) * .69);
+  bottom: calc(var(--cast-base) + var(--cast-size) * .77);
+  padding: 8px 15px 9px; border: 1px solid #d8bb8c; border-radius: 13px 13px 2px 13px;
+  background: #132736ed; color: #fff0d4; box-shadow: 0 4px 15px #10253740;
+  font: italic 400 clamp(17px,1.8vw,28px)/1.1 Georgia, serif; white-space: nowrap;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .stage[data-play-mode="oslo"] { --cast-size: min(70vh,44vw); --cast-right: 3.5%; --cast-base: 0%; }
+  [data-play-mode="oslo"] #intro { top: 51%; width: 48vw; }
+  [data-play-mode="oslo"] #intro .oslo-title { font-size: clamp(37px,12vh,64px); }
+  [data-play-mode="oslo"] #intro #chapter-description { font-size: 11px; margin: 9px 0 8px; line-height: 1.3; max-width: 39ch; }
+  [data-play-mode="oslo"] #intro .mode-switch { gap: 4px; margin-bottom: 9px; flex-wrap: nowrap; }
+  [data-play-mode="oslo"] #intro .mode-switch button { min-height: 27px; padding: 4px 10px; font-size: 10px; }
+  [data-play-mode="oslo"] #intro #start { width: min(190px,26vw); min-height: 38px; font-size: 12px; padding: 8px 11px; }
+  [data-play-mode="oslo"] .title-actions { gap: 10px; }
+  [data-play-mode="oslo"] #oslo-greet { font-size: 11px; }
+  [data-play-mode="oslo"] .oslo-route { bottom: max(3%,env(safe-area-inset-bottom)); font-size: 10px; }
+  .stage[data-play-mode="oslo"]:not(.playing) .now-playing { top: 47px; }
+}
+@media (orientation: portrait) {
+  .stage[data-play-mode="oslo"] { --cast-size: min(43dvh,82vw,440px); --cast-right: 0%; --cast-base: 7%; }
+  .stage[data-play-mode="oslo"]:not(.playing) #rotate { display: none; }
+  [data-play-mode="oslo"] .oslo-cover { background-position: center, center, 51% center; }
+  [data-play-mode="oslo"] #intro { top: max(77px,10%); transform: none; width: 88%; }
+  [data-play-mode="oslo"] #intro .oslo-title { font-size: clamp(50px,min(15vw,9.5dvh),90px); }
+  [data-play-mode="oslo"] #intro #chapter-description { max-width: 33ch; font-size: 13px; margin: 12px 0; }
+  [data-play-mode="oslo"] #intro .mode-switch { margin-bottom: 10px; }
+  [data-play-mode="oslo"] #intro #start { width: 51vw; font-size: 13px; min-height: 43px; }
+  [data-play-mode="oslo"] .oslo-route { bottom: max(3%,env(safe-area-inset-bottom)); font-size: 10px; }
+  .stage[data-play-mode="oslo"]:not(.playing) .now-playing { top: auto; bottom: 7%; left: 5%; right: auto; max-width: 39%; }
 }

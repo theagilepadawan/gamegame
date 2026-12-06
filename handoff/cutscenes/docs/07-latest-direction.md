@@ -1,5 +1,9 @@
 # Latest user direction
 
+## Version 1.30
+
+The Christmas download has a dedicated holiday title and Santa greeting. The ordinary game entry keeps its New York title. The Oslo route adds visible windblown snow in the upper sky, pedestrians, a sleigh flyby, the revised Bankplassen entrance and a winter music recording. Use the desktop and mobile title captures and the browser verification in `references/gameplay/` to inspect the seasonal experience, then use `game/docs/verification-v130.md` to repeat the checks. The [v1.29 release](https://github.com/theagilepadawan/gamegame/tree/edbc3ef6c1de2bd3becaeb38a5fe9d52d8f3b07a) preserves the preceding game and its gameplay footage.
+
 ## Version 1.29
 
 Use the current generated costume sheets for Santa Nicolai, including the registered leap, slide, turn and rear-view poses. The Christmas parcel art and freely suspended overhead ornaments establish the scale and visual language for delivery props. In gameplay, a trolley calls for a jump and a hanging obstacle calls for a slide. Follow the current landmark sequence and steady camera. Use `game/docs/verification-v129.md` and the corresponding gameplay captures when reviewing the actual release.

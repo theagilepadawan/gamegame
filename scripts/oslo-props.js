@@ -182,5 +182,5 @@ window.LR_OSLO_PROPS = (() => {
     sprite(c, "gift", p.x - 12.5, y - 14, 25, 28);
   }
 
-  return {load, ready, obstacle, platform, pickup};
+  return {load, ready, obstacle, platform, pickup, get texture() { return texture; }};
 })();

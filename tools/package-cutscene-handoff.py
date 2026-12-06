@@ -100,8 +100,12 @@ The same hash is recorded in `EXPECTED-STANDALONE-SHA256.txt`. After building,
 run `shasum -a 256 -c EXPECTED-STANDALONE-SHA256.txt` from `playable/`, or compare
 the output of PowerShell `Get-FileHash -Algorithm SHA256` with the hash above.
 
-Open the generated HTML in a current browser. To play directly from the editable
-source instead, run `node serve.mjs` inside `game/` and open the printed local URL.
+The canonical filename opens the ordinary game title. To reproduce the Christmas
+download, use `The-Long-Run-Christmas-in-Oslo.html` as the output filename.
+Both filenames contain the same bytes. The holiday filename opens Oslo on a
+first visit and respects a previously selected mode. From the editable source,
+run `node serve.mjs` inside `game/` and open the printed URL with `?mode=oslo`
+for the holiday title.
 Browser tests use Playwright and require the separate test dependency setup;
 playing or building the game does not.
 
@@ -428,18 +432,21 @@ for name, relative in captures.items():
     legacy_notes.append(f'| [{name}]({url}) | `{sha(path)}` |')
 (refs / 'gameplay').mkdir(parents=True, exist_ok=True)
 release_tag = version_tag.replace('.', '')
-report_name = f'Oslo-v{release_tag}-browser.json'
-report_path = ROOT / 'release' / report_name
-reports = json.loads(report_path.read_text())
-if not reports.get('standalone') or not reports.get('reports') or any(
-    row.get('documentSha256') != source_rebuild['sha256'] for row in reports['reports']
-):
-    raise ValueError('Browser verification must cover the current standalone bytes')
-copy(report_path, refs / 'gameplay' / report_name)
+for check in ['title', 'course']:
+    report_name = f'Oslo-v{release_tag}-{check}-browser.json'
+    report_path = ROOT / 'release' / report_name
+    report = json.loads(report_path.read_text())
+    profiles = report.get('reports', [])
+    hashes = [profile.get('documentSha256', report.get('documentSha256')) for profile in profiles]
+    if (report.get('standalone') is not True or len(profiles) < 2
+            or report.get('documentSha256', source_rebuild['sha256']) != source_rebuild['sha256']
+            or set(hashes) != {source_rebuild['sha256']}):
+        raise ValueError(f'{report_name} must cover both profiles on the current standalone bytes')
+    copy(report_path, refs / 'gameplay' / report_name)
 (refs / 'gameplay' / 'NEW-YORK-STILLS.md').write_text('\n'.join(legacy_notes) + '\n')
 captures = {'central-park-gameplay.png': captures['central-park-gameplay.png']}
-for scene in ['opera', 'city-hall', 'bankplassen', 'mobile']:
-    name = f'Oslo-v{release_tag}-{scene}.png'
+for scene in ['title-desktop.jpg', 'title-mobile.jpg', 'flyby.png', 'bankplassen.png']:
+    name = f'Oslo-v{release_tag}-{scene}'
     captures[name] = f'release/{name}'
 for capture in sorted((ROOT / 'release').glob(f'Oslo-v{release_tag}-*')):
     if capture.suffix.lower() in {'.png', '.jpg', '.jpeg', '.webp'}:
@@ -489,6 +496,7 @@ audio = {
     '07-gift-piano.mp3': 'cutscenes-v120/a-change-of-pace.mp3',
     '08-central-park-alert.mp3': 'story-v121/central-park-alert.mp3',
     '09-gdl-ring.mp3': 'briefing-v125/gdl-ring.mp3',
+    '10-winter-level-chorus.mp3': 'audio/winter-level-chorus.mp3',
     '02-midtown-theme.mp3': 'original-19.mp3',
     '03-central-park-theme.mp3': 'original-20.mp3',
     '04-nicolai-laugh.mp3': 'original-38.mp3',
@@ -521,9 +529,9 @@ metadata = {
     'included': ['Current editable game source', 'Self-contained playable HTML', 'Native production sprites, detailed city tiles and current prop atlas',
                  'Restored warm Midtown lossless paintings, native finance-obstacle atlas, stone material, chapter-map runner strips and authoring notes',
                  'Oslo landmark paintings, native Santa illustration sheets, registered runtime sprites, illustrated parcel props and their source materials',
-                 'Oslo gameplay stills for the Opera, City Hall, Bankplassen and mobile',
+                 'Oslo title artwork, animation source and desktop and mobile release captures',
                  'Location index linking to exact native game assets without duplicate city-art copies',
-                 'Nine runtime audio sources, including the mixed GDL ring, plus untouched supplied ring recordings, indexed without duplicate files',
+                 'Ten runtime audio sources, including the supplied winter chapter recording, Nicolai laugh and GDL ring mix, indexed at original quality',
                  'User-supplied cropped Midtown gift MP4 plus unmodified native source and provenance',
                  'Grete/Nicolai opening call and reaction, native portrait and rear-view boarding atlases, and the 6-train portal',
                  'Lossless WebP gameplay references, decoded-pixel checked against the original captures',

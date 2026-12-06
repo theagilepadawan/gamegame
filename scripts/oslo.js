@@ -20,7 +20,9 @@
   const paths = {
     runner: "assets/oslo-christmas/santa-run.webp",
     flip: "assets/oslo-christmas/santa-flip.webp",
-    board: "assets/oslo-christmas/santa-board.webp"
+    board: "assets/oslo-christmas/santa-board.webp",
+    entrance: "assets/oslo/bank-entrance.webp",
+    vestibule: "assets/oslo/bank-vestibule.webp"
   };
   const images = {}, panels = [];
   let loading;
@@ -33,11 +35,11 @@
       image.src = src;
       return image.decode();
     });
-    loading = Promise.all([...decoding, LR_OSLO_PROPS.load()]).catch(error => { loading = null; throw error; });
+    loading = Promise.all([...decoding, LR_OSLO_PROPS.load(), LR_OSLO_PEDESTRIANS.load(), LR_OSLO_SLEIGH.load()]).catch(error => { loading = null; throw error; });
     return loading;
   }
   function ready() {
-    return LR_OSLO_PROPS.ready() && [...Object.keys(paths).map(k => images[k]), ...panelPaths.map((_,i) => panels[i])]
+    return LR_OSLO_PROPS.ready() && LR_OSLO_PEDESTRIANS.ready() && LR_OSLO_SLEIGH.ready() && [...Object.keys(paths).map(k => images[k]), ...panelPaths.map((_,i) => panels[i])]
       .every(image => image?.complete && image.naturalWidth);
   }
 
@@ -318,18 +320,31 @@
   }
   // Width is derived from the master mural. The visible source rectangle
   // traverses it exactly once regardless of screen width. No repeat or zoom.
-  const door = {x:5442,y:619,top:556}; // hot spot in the continuous painting
+  // Fit the four bays inside the original granite block, retaining its roof,
+  // pavement and exterior outline. The left bronze pair is the arrival gate.
+  const entrance = {x:5182,y:314,width:447,height:306};
+  const door = {left:5310,right:5384,x:5347,y:615,top:521};
   function projection(distance,w,h) {
     const scale=Math.max(h/724,w/6144), total=6144*scale;
     const clampLeft=x=>Math.min(0,Math.max(w-total,x));
-    const start=clampLeft(w*.6-950*scale), end=clampLeft(w*.74-door.x*scale);
+    const start=clampLeft(w*.6-950*scale), end=clampLeft(w*.74-5442*scale);
     const progress=Math.min(1,Math.max(0,distance/(speed*duration)));
-    return {x:start+(end-start)*progress,y:422-39-door.y*scale,scale};
+    return {x:start+(end-start)*progress,y:422-39-619*scale,scale};
   }
   function layout(distance,w,h) {
     const {x,y,scale}=projection(distance,w,h),width=1024*scale;
     return panels.map((image,i)=>({image,x:x+i*width,y,width:width+.32,height:724*scale}))
       .filter(p=>p.image.complete && p.image.naturalWidth && p.x<w && p.x+p.width>0);
+  }
+  function venue(c,w,h,distance) {
+    const progress=(distance/speed-49)/2;
+    if(progress<=0 || !images.entrance?.naturalWidth) return;
+    const view=projection(distance,w,h),left=view.x+entrance.x*view.scale;
+    const width=entrance.width*view.scale;
+    if(left>=w || left+width<=0) return;
+    c.save();c.globalAlpha*=smooth(Math.min(1,progress));
+    c.drawImage(images.entrance,left,view.y+entrance.y*view.scale,width,entrance.height*view.scale);
+    c.restore();
   }
   function harbour(c,w,h,distance,time) {
     const view=projection(distance,w,h);
@@ -351,7 +366,7 @@
   }
   function entry(run) {
     const {x,y,scale}=projection(run.distance,run.width,run.osloViewHeight || 540);
-    return {x:x+door.x*scale,y:y+door.y*scale, height:(door.y-door.top)*scale};
+    return {x:x+door.x*scale,y:y+door.y*scale,width:(door.right-door.left)*scale,height:(door.y-door.top)*scale};
   }
   const arrivals = new WeakMap();
   function beginArrival(run) {
@@ -378,31 +393,61 @@
       action:"run",frame:Math.floor((run.distance+elapsed*speed)/28)%6};
     const walkTime=elapsed-m.approach, turn=Math.min(1,walkTime/.42);
     const steps=Math.max(0,Math.min(1,(walkTime-.42)/2.15)), depth=smooth(steps);
-    const startX=Math.min(portal.x,m.turnX+14), endY=portal.y-2;
+    const startX=Math.min(portal.x,m.turnX+14), endY=portal.y-portal.height*.12;
     const y=m.floor+(endY-m.floor)*depth;
-    const x=m.turnX+(startX-m.turnX)*smooth(turn)+(portal.x-startX)*depth;
-    const scale=1-depth*(1-Math.min(.7,(portal.height-5)/100));
+    const x=m.turnX+(startX-m.turnX)*smooth(turn)+(portal.x-startX)*depth
+      +portal.width*.36*smooth(Math.max(0,(depth-.56)/.44));
+    const scale=1-depth*(1-Math.min(.78,(portal.height-5)/100));
     return {x,y,shadowY:y,action:"walk",frame:turn<1?Math.min(3,Math.floor(turn*4)):4+Math.floor(steps*16)%8,
-      phase:turn<1?"turn":"inside",depth,scale,opacity:1-.25*depth-.75*smooth(Math.max(0,(depth-.88)/.12))};
+      phase:turn<1?"turn":"inside",depth,scale,opacity:1-.12*depth-.88*smooth(Math.max(0,(depth-.83)/.17))};
+  }
+
+  function leaves(c,gate,open) {
+    const nativeHalf=(door.right-door.left)/2, sourceHeight=door.y-door.top;
+    const half=gate.width/2, squeeze=Math.cos(open*1.29), recess=Math.sin(open*1.29);
+    const texture=images.entrance, texels=texture.naturalWidth/entrance.width, strips=8;
+    // Paint each original bronze leaf on its hinge. Narrow strips project the
+    // free edge into the recess while both outer hinges remain on their piers.
+    for(const side of [-1,1]) {
+      const hinge=gate.x+side*half;
+      for(let i=0;i<strips;i++) {
+        const fraction=(i+.5)/strips;
+        const sourceLeft=side<0 ? door.left+nativeHalf*i/strips : door.right-nativeHalf*(i+1)/strips;
+        const inner=side<0 ? i : i+1;
+        const x=hinge-side*half*squeeze*inner/strips;
+        const inset=gate.height*.065*fraction*recess;
+        c.drawImage(texture,(sourceLeft-entrance.x)*texels,(door.top-entrance.y)*texels,nativeHalf/strips*texels,sourceHeight*texels,
+          x,gate.y-gate.height+inset*.42,half*squeeze/strips+.18,gate.height-inset*1.42);
+      }
+    }
+  }
+
+  function opening(run,age) {
+    const m=arrivals.get(run);
+    return m && run.won ? smooth(Math.min(1,Math.max(0,(age-m.land-m.approach+.38)/.97))) : 0;
   }
   function doorLight(c,run,age) {
-    const arrival=arrivals.get(run);
-    if(!run.won || !arrival) return;
-    const a=actor(run,age), gate=entry(run);
-    const open=Math.min(1,Math.max(0,(age-arrival.land-arrival.approach+.4)/.9));
+    const open=opening(run,age);
     if(!open) return;
-    const w=gate.height*.65*open,h=gate.height*.93;
+    const gate=entry(run),x=gate.x-gate.width/2,top=gate.y-gate.height;
     c.save();
-    const inside=c.createLinearGradient(0,gate.y-h,0,gate.y);
-    inside.addColorStop(0,"#613f32");inside.addColorStop(.45,"#b38955");inside.addColorStop(1,"#ffdc8c");
-    c.fillStyle=inside;c.fillRect(gate.x-w/2,gate.y-h,w,h);
-    c.fillStyle="#ffe9bc";c.fillRect(gate.x-w/2,gate.y-h,.8,h);
-    c.fillStyle="#9b6d43";c.fillRect(gate.x+w/2-1,gate.y-h,1,h);
-    c.globalAlpha=.18*(1-(a.depth||0)*.25);
+    c.drawImage(images.vestibule,x,top,gate.width,gate.height);
+    const shade=c.createLinearGradient(x,0,x+gate.width,0);
+    shade.addColorStop(0,"#231e24aa"); shade.addColorStop(.34,"#36292414");
+    shade.addColorStop(.7,"#36292418");shade.addColorStop(1,"#201b23ac");
+    c.fillStyle=shade;c.fillRect(x,top,gate.width,gate.height);
+    leaves(c,gate,open);
+    c.globalAlpha=.23*open;
     const spill=c.createLinearGradient(0,gate.y,0,gate.y+30);
     spill.addColorStop(0,"#ffe9b5");spill.addColorStop(1,"#ffe9b500");
-    c.fillStyle=spill;c.beginPath();c.moveTo(gate.x-w/2,gate.y);c.lineTo(gate.x+w/2,gate.y);
-    c.lineTo(gate.x+w,gate.y+30);c.lineTo(gate.x-w,gate.y+30);c.closePath();c.fill();c.restore();
+    c.fillStyle=spill;c.beginPath();c.moveTo(x+gate.width*.14,gate.y);c.lineTo(x+gate.width*.86,gate.y);
+    c.lineTo(x+gate.width*1.07,gate.y+30);c.lineTo(x-gate.width*.15,gate.y+30);c.closePath();c.fill();c.restore();
+  }
+  function doorFront(c,run,age) {
+    const open=opening(run,age);
+    if(!open) return;
+    const pose=actor(run,age),gate=entry(run);
+    if(pose?.phase==="inside" && pose.y<=gate.y) leaves(c,gate,open);
   }
   function inspectArrival(run) {
     const p=entry(run),m=arrivals.get(run);
@@ -419,5 +464,5 @@
     "assets/oslo/backdrop-03.webp","assets/oslo/backdrop-04.webp",
     "assets/oslo/backdrop-05.webp","assets/oslo/backdrop-06.webp"];
   window.LR_OSLO={district,load,ready,images,terrain,prepare,drawTerrain,props,
-    harbour,sampleFrame,bootPrint,powder,entry,beginArrival,arrivalDuration,actor,doorLight,inspectArrival,layout,backdrop2d,flake,count,snowLimit,snowAtlas,snowCell:cell,snowAngles:angles,snow2d};
+    harbour,sampleFrame,bootPrint,powder,projection,venue,entry,beginArrival,arrivalDuration,actor,doorLight,doorFront,inspectArrival,layout,backdrop2d,flake,count,snowLimit,snowAtlas,snowCell:cell,snowAngles:angles,snow2d};
 })();

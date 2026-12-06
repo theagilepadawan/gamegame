@@ -6,7 +6,11 @@
 
 | Material | Native source | Production use |
 |---|---|---|
+| Santa title greeting | `game/assets/oslo-christmas/masters/title/` | `game/tools/build-santa-greeting.mjs` registers the painted poses into `game/assets/oslo-christmas/santa-greeting.webp` for the v1.30 holiday title. The title reuses Nicolai’s original recorded laugh in `game/assets/original-38.mp3`. |
 | Santa Nicolai | `game/assets/oslo-christmas/masters/` | ImageGen painted the complete costumed poses for v1.29. `game/tools/build-santa.mjs` registers them into the run, flip and arrival sheets used by the game. |
+| Santa’s sleigh and reindeer | `game/assets/oslo/masters/sleigh/` | The original sleigh and reindeer paintings are packed by `game/tools/bake-oslo-sleigh.py` for the skyline flyby. |
+| Promenade pedestrians | `game/assets/oslo/masters/people/` | `game/tools/bake-oslo-pedestrians.py` registers the native people into `game/assets/oslo/promenade-people.webp`. |
+| Bankplassen entrance | `game/assets/oslo/masters/venue/bankplassen-2.png` | `game/tools/bake-oslo-entrance.py` exports the separate entrance and vestibule WebPs. The 447×306 masked frontage adds sandy beige trim and two matching 74×94 doorways inside the existing final block. The original skyline and its baking tool retain their released bytes. |
 | Postal and hamper carts, garland, wrapped present | `game/assets/oslo/masters/props/` | Four v1.29 ImageGen paintings with transparency. `game/tools/bake-oslo-props.py` crops and packs them into `game/assets/oslo/delivery-props.webp`. |
 | Bjørvika, City Hall, Bankplassen and transition panels | PNGs directly under `game/assets/oslo/masters/` | Five v1.28 paintings. `game/tools/bake-oslo-panorama.py` produces the continuous runtime backdrop. `game/docs/oslo-references.md` records the landmark references. |
 

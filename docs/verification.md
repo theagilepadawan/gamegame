@@ -1,4 +1,8 @@
-# Version 1.29 — Winter wardrobe, parcels and snow
+# Version 1.30 — Winter at Bankplassen
+
+The [winter release verification](verification-v130.md) covers the title, the sleigh, the street population, soundtrack and office arrival.
+
+## Version 1.29 — Winter wardrobe, parcels and snow
 
 The [Christmas delivery verification record](verification-v129.md) covers the updated game, assets and release.
 

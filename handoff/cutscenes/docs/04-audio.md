@@ -1,4 +1,7 @@
 > Version 1.25: the opening comms pauses every music track using the briefing
+
+The Oslo delivery plays the supplied `game/assets/audio/winter-level-chorus.mp3` (77.832 seconds, stereo, 48 kHz). The original recording is preserved byte for byte. Its SHA-256 is `2a32d5ebfeefb6a8ab56d4b89a85a5f8ea4ad921d78b7fd124d21f01135378f9`. The title greeting uses the existing Nicolai laugh in `game/assets/original-38.mp3`; `game/scripts/oslo-greeting-audio.js` handles its playback.
+
 > music hold. Keep effects enabled so the first Nicolai reply can play the
 > supplied alert. Release the hold on complete, Skip, cancel or pagehide; do not
 > persist this temporary hold as the user's mute preference.

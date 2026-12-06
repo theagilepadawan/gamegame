@@ -22499,7 +22499,7 @@ po.src = "assets/original-36.webp";
 var $A = new eg(), nu = false, uo = false, Ot = { opening: { name: "Opening Bell", place: "LOWER MANHATTAN", note: "BULL RUN / SELL-OFF / IPO", copy: "Climb the bull run. Ride the sell-off.<br>Deflate the hype. Catch the 6 uptown.", next: "midtown" }, park: { name: "Central Park", place: "CENTRAL PARK", note: "LAKESIDE / CANOPY / STEPPING STONES", copy: "Autumn hills. A different path.<br>Follow the lake or take the canopy.", next: null }, midtown: { name: "Midtown", place: "MIDTOWN MANHATTAN", note: "STREET / SCAFFOLDS / CRANE WALK", copy: "Street level or the scaffold route.<br>Ride the cranes. Keep moving.", next: "park" } }, at = "opening";
 Ot.oslo = {
   name: "Christmas in Oslo", place: "OSLO", note: "BJØRVIKA → RÅDHUSPLASSEN → BANKPLASSEN",
-  copy: "Grete has one last parcel for the bank. Jump the trolleys and slide under the hanging lights.",
+  copy: "Grete has one last parcel for Bankplassen. Jump the trolleys and slide under the Christmas lights.",
   next: null
 };
 let beforeOslo = null, osloLoadFailed = false;
@@ -22523,7 +22523,7 @@ try {
   let A = document.createElement("canvas");
   A.id = "city", A.setAttribute("aria-hidden", "true"), bA.replaceWith(A), bA = A, ag = bA.getContext("2d", { alpha: false });
 }
-var _i = false, b = "home", zA = "chapter", q = null, eA = 1e3, kA = 540, EQ = 1, au = 0, $i = 0, UA = 0, QQ = 0, ir = T, fe = 0, Ar = 1, RQ = false, SA = new ko("assets/original-37.mp3");
+var _i = false, b = "home", zA = window.LR_OSLO_TITLE.initialMode(), q = null, eA = 1e3, kA = 540, EQ = 1, au = 0, $i = 0, UA = 0, QQ = 0, ir = T, fe = 0, Ar = 1, RQ = false, SA = new ko("assets/original-37.mp3");
 SA.registerClip("laugh", "assets/original-38.mp3");
 SA.registerClip("mission-alert", "assets/story-v121/central-park-alert.mp3");
 SA.registerClip("gdl-ring", "assets/briefing-v125/gdl-ring.mp3");
@@ -22640,6 +22640,7 @@ for (let e24 of document.querySelectorAll("[data-character]")) e24.onclick = () 
 function Eg() {
   if (zA === "endless" && window.LR_CH && !LR_CH.endlessUnlocked()) zA = "chapter";
   mt.dataset.playMode = zA;
+  window.LR_OSLO_TITLE.setActive(b === "home" && zA === "oslo");
   window.LR_CH && (LR_CH.unlocked(at) || (at = "opening"), LR_CH.paint());
   LRS();
   let e24 = zA === "oslo" ? Ot.oslo : Ot[at];
@@ -22669,8 +22670,16 @@ for (let e24 of document.querySelectorAll("[data-district]")) e24.onclick = () =
 for (let e24 of [...Object.values(gt).flatMap((A) => [A.atlas, A.flip, A.motion]), At.shieldImage, At.reserveImage, Fe, er, po, ...Object.values(gi), ...(window.LR_SCENERY?.images || []), ...(window.LR_KABIN?.images || []), ...(window.LR_SHOPS?.images || []), ...(window.LR_PROPS?.images || []), ...(window.LR_OFFICE_HOST?.images || [])].filter(Boolean)) e24.onload = Ei, e24.onerror = () => {
   Mu().includes(e24) && (Ei(), m("#load-status").textContent = "Artwork could not load. Choose another chapter or refresh to retry.");
 };
+function prepareWinterMenu() {
+  osloLoadFailed = false;
+  window.LR_OSLO.load().then(() => {
+    window.LR_OSLO_TITLE.showDeliveryArt();
+    Ei();
+  }).catch(() => { osloLoadFailed = true; Ei(); });
+}
 Gu();
 Eg();
+if (zA === "oslo") prepareWinterMenu();
 Ei();
 function vD() {
   SA.init();
@@ -22734,6 +22743,8 @@ function Ko(e24 = zA, A = {}) {
   }
   window.LR_CINEMA?.cancel();
   window.LR_BRIEFING?.cancel();
+  window.LR_OSLO_TITLE.setActive(false);
+  m("#rotate .eyebrow").textContent = at === "oslo" ? "CHRISTMAS IN OSLO" : "NEW YORK NEEDS A LITTLE ROOM";
   mt.dataset.playMode = e24;
   m("#ticker > span").textContent = at === "oslo" ? "GRETE" : "THE NOISE";
   window.LR_MUSIC?.page("run");
@@ -22741,11 +22752,12 @@ function Ko(e24 = zA, A = {}) {
   // Story is an authored journey; only Endless offers changeable worlds.
   let t = e24 === "chapter" ? STORY_SEED : A.seed ?? qe, i = { character: PA, procedural: true };
   q = e24 === "chapter" && at !== "opening" ? new yo(eA, t, { ...i, districtId: at }) : new hi(eA, t, { ...i, mode: e24 }), b = "playing", ut.reset(), $A.reset(), SA.stopClips(), SA.endMusic({ resume: false }), window.LR_CH && LR_CH.music(SA, q), LRS(), SA.play(), q.grounded && q.floorY != null && (q.y = q.floorY), Kt = T - (q.floorY ?? T), $i = 0, ir = q.y, bt = [], Ht = [], ze = [], rr = 1, tr = 1, ni = -1, rg = 0, hQ = -1, Xt = 0, _t = -1, fe = 0, Ar = 1, RQ = false, mt.classList.add("playing");
-  fQ();
   for (let r of ["#intro", "#home-caption", "#results", "#pause-screen"]) m(r).classList.add("hidden");
   window.LR_CINEMA?.prepare(q);
   for (let r of ["#live-hud", "#pause", "#touch-controls"]) m(r).classList.remove("hidden");
   m("#district").textContent = Ot[q.districtId || "opening"].place, m("#pause").textContent = "\u2161", m("#pause").setAttribute("aria-label", "Pause"), m("#event").classList.remove("show", "hidden"), m("#next-chapter").classList.add("hidden"), m("#ticker-text").textContent = q.districtId === "oslo" ? "Grete’s delivery window closes at Christmas." : q.districtId === "park" ? "A long horizon leaves room for a walk in the park." : q.districtId === "midtown" ? "The growth outlook is under construction." : "Markets react to markets reacting.", Vu(), ht.focus({ preventScroll: true }), CA(392, 0.09), setTimeout(() => CA(587, 0.13), 100);
+  // Portrait may immediately pause the run. Apply that state after showing the run UI.
+  fQ();
 }
 function completeRunPresentation() {
   qQ();
@@ -22849,16 +22861,11 @@ for (let e24 of document.querySelectorAll("[data-mode]")) e24.onclick = () => {
   if (e24.dataset.mode === "endless" && window.LR_CH && !LR_CH.endlessUnlocked()) { LR_CH.locked(e24); return; }
   if (b !== "home") return;
   zA = e24.dataset.mode;
+  window.LR_OSLO_TITLE.remember(zA);
   if (zA === "oslo") {
     window.LR_RUN?.preview(false);
     Gu();
-    osloLoadFailed = false;
-    window.LR_OSLO.load().then(() => {
-      m(".oslo-menu-runner").style.backgroundImage = 'url("' + LR_OSLO.images.runner.src + '")';
-      Ei();
-    }).catch(() => {
-      osloLoadFailed = true; Ei();
-    });
+    prepareWinterMenu();
   }
   Eg(); Ei();
 };
@@ -23348,8 +23355,15 @@ function vu(e24 = false) {
   let A = b !== "home", t = b === "playing" ? $i / (1 / 120) : 1, i = A && q ? q.speed * (1 - t) / 120 : 0, r = A ? Math.max(0, (q?.distance || 0) - i) : 0, o = q?.transfer, s = o ? Math.min(1, o.age / o.duration) : 1, n = o ? s < 0.5 ? !o.toContrarian : o.toContrarian : !!q?.contrarian, a = A ? q?.districtId || "opening" : "opening", g = a !== "opening", l = !e24 && $A.ready && !$A.lost && !(a === "oslo" && q.osloTiming?.canvas);
   if (ut.environment = l && g ? $A : null, At.environment = l ? $A : null, tx(), bA.style.transform = n ? "scaleY(-1)" : "none", bA.style.visibility = g || l ? "hidden" : "visible", mt.dataset.location = a, g || (nt && !nt.lost ? nt.render(r, UA, eA, kA) : ag && xD(r)), d.setTransform(ht.width / eA, 0, 0, ht.height / kA, 0, 0), d.clearRect(0, 0, eA, kA), g && !l && ut.background(a, gi[a], eA, kA, r, UA, gA), n && (d.translate(0, kA), d.scale(1, -1)), d.translate(0, o && (o.toContrarian || s < 0.5) ? 0 : Kt), g || WD(r), g ? ut.terrain(q || { districtId: a, floorAt: () => T, distance: r, chapterDistance: r, worldItems: [], setPiece: null }, eA, UA, gA) : A && (q?.mode === "chapter" || q?.procedural) && !q.contrarian && (!o || s >= 0.5) ? At.terrain(eA, (E) => q.floorAt(E - i), q.mode === "chapter" ? q.chapterDistance : r, UA, q.chapterPhase?.id, q.obstacles, i) : At.grid(eA, T, r, UA, A ? q?.obstacles : [], i), A) {
     if (q) {
-      if (a === "oslo" && !gA) {
-        d.save(); d.translate(0,-Kt); LR_OSLO.harbour(d,eA,kA,r,UA); d.restore();
+      if (a === "oslo") {
+        d.save();
+        d.translate(0, -Kt);
+        if (!gA) LR_OSLO.harbour(d, eA, kA, r, UA);
+        LR_OSLO.venue(d, eA, kA, r);
+        LR_OSLO_PEDESTRIANS.draw(d, eA, kA, r, osloWeatherTime(q), gA);
+        LR_OSLO_SLEIGH.draw(d, eA, kA, q.chapterTime, gA, r);
+        LR_OSLO_SKY.draw(d, eA, kA, osloWeatherTime(q), r, gA);
+        d.restore();
       }
       wD(), yD(i);
       if (a === "oslo" && !gA) LR_OSLO.powder(d,q);
@@ -23385,7 +23399,7 @@ function Ku(e24) {
   const frameStart = performance.now();
   // The film / opening call covers the game. Keep its clock aligned without
   // drawing a full Pixi world behind an opaque presentation every frame.
-  if (b === "cutscene" || b === "home" && window.LR_BRIEFING?.inspect().active) {
+  if (b === "cutscene" || b === "home" && (zA === "oslo" || window.LR_BRIEFING?.inspect().active)) {
     au = e24; frameMeter.visible = false; requestAnimationFrame(Ku); return;
   }
   let A = (e24 - au) / 1e3 || 0, t = Math.min(0.05, A);

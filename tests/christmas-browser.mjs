@@ -6,6 +6,8 @@ import {chromium} from 'playwright';
 
 const url = new URL(process.env.TEST_URL || 'http://127.0.0.1:4181/');
 const output = process.env.CAPTURE_DIR || 'review/oslo';
+const winterScenery = process.env.CAPTURE_V130 === '1';
+const shotName = scene => 'Oslo-v' + (winterScenery ? '130' : '129') + '-' + scene + '.png';
 const standalone = url.pathname.endsWith('.html') && !url.pathname.endsWith('/index.html');
 const profiles = [
   {name: 'desktop', width: 1280, height: 720, runner: 'nicolai'},
@@ -17,6 +19,15 @@ const browser = await chromium.launch({
 });
 await mkdir(output, {recursive: true});
 const reports = [];
+// Approved six-tile city painting in the v1.29 release, commit edbc3ef.
+const approvedPanorama = [
+  "592f1367df93607f2bfe1ee9e4f0a1c9e73f32f666e7b324d6d5be28f71099fa",
+  "f315b59c2b7b62e1a3c97af4f1e20fca96547d7647810aa17ec17e9077a857f9",
+  "256f5cd8d6391da7e6851bbb9e4f41e5a7140c83663c3ac8c37fb9d36a626008",
+  "f316af19477b1075603e6991241bd8187f72c720fe785f160e932c601925bde2",
+  "66a0a587872fb18a6a50589637a4dba737d98653008b784e4ede1b4423edd208",
+  "3b797f68e41a944a5087547889cf12dcae923fd8dc6c7ccf5f9910893c944d6c"
+];
 const expectedTextures = {};
 for (const [key, name] of Object.entries({runner: 'santa-run', flip: 'santa-flip', board: 'santa-board'})) {
   const source = await readFile(new URL('../assets/oslo-christmas/' + name + '.webp', import.meta.url));
@@ -170,19 +181,21 @@ async function inspectSnow(page) {
     const next = window.requestAnimationFrame;
     window.requestAnimationFrame = callback => callback === Ku ? 0 : next(callback);
     await new Promise(resolve => next(() => next(resolve)));
-    const count = LR_OSLO.count, snow2d = LR_OSLO.snow2d;
+    const count = LR_OSLO.count, snow2d = LR_OSLO.snow2d, skylineWeather = window.LR_OSLO_SKY?.draw;
     window.qaSnowLayer = visible => {
       LR_OSLO.count = visible ? count : () => 0;
       LR_OSLO.snow2d = visible ? snow2d : () => {};
+      if (skylineWeather) LR_OSLO_SKY.draw = visible ? skylineWeather : () => {};
       vu();
     };
     window.qaResume = () => {
       LR_OSLO.count = count; LR_OSLO.snow2d = snow2d;
+      if (skylineWeather) LR_OSLO_SKY.draw = skylineWeather;
       window.requestAnimationFrame = next;
       au = performance.now(); next(Ku);
       delete window.qaSnowLayer; delete window.qaResume;
     };
-    return {count: longRun.environment.active.snow, renderer: longRun.renderer,
+    return {count: longRun.environment.active.snow, renderer: longRun.renderer, skylineWeather: !!skylineWeather,
       clip: {x: 0, y: Math.round(innerHeight * .19), width: innerWidth, height: Math.floor(innerHeight * .39)}};
   });
   try {
@@ -211,8 +224,95 @@ async function inspectSnow(page) {
     }, [visible.toString('base64'), clear.toString('base64')]);
     assert.ok(live.count > 0 && pixels.quarters.every(n => n >= 5), 'Snow is visibly drawn across the live viewport');
     assert.ok(pixels.litFraction >= .001, JSON.stringify(pixels));
-    return {renderer: live.renderer, flakes: live.count, ...pixels};
+    return {renderer: live.renderer, flakes: live.count, skylineWeatherIncluded: live.skylineWeather, ...pixels};
   } finally { await page.evaluate(() => qaResume()); }
+}
+
+// Read back the final building as the shipping compositor paints it. Work in
+// the original 2172×724 Bankplassen panel coordinates so measurements do not
+// depend on the phone's CSS pixel size or the live camera zoom.
+async function inspectDoors(reference) {
+  const bankX = 3972, originX = 1200, originY = 310;
+  const canvas = new OffscreenCanvas(470, 320);
+  const ctx = canvas.getContext('2d', {willReadFrequently: true});
+  const distance = 60 * 320, view = LR_OSLO.projection(distance, eA, kA);
+  ctx.setTransform(1 / view.scale, 0, 0, 1 / view.scale,
+    -view.x / view.scale - bankX - originX, -view.y / view.scale - originY);
+  LR_OSLO.backdrop2d(ctx, eA, kA, distance);
+  LR_OSLO.venue(ctx, eA, kA, distance);
+  const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  function pixel(x, y, channel) {
+    return rgba[4 * ((y - originY) * canvas.width + x - originX) + channel];
+  }
+  function medianStone(x, y) {
+    return [0, 1, 2].map(channel => {
+      const values = [];
+      for (let row = y - 6; row <= y + 6; row++) {
+        for (let col = x - 6; col <= x + 6; col++) values.push(pixel(col, row, channel));
+      }
+      return values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
+    });
+  }
+  function strongestEdge(axis, expected, start, end) {
+    let coordinate = expected, strength = -1;
+    for (let pos = expected - 5; pos <= expected + 5; pos++) {
+      let score = 0;
+      for (let i = start; i <= end; i++) {
+        for (let c = 0; c < 3; c++) {
+          const delta = axis === 'x' ? pixel(pos - 1, i, c) - pixel(pos + 1, i, c)
+            : pixel(i, pos - 1, c) - pixel(i, pos + 1, c);
+          score += Math.abs(delta);
+        }
+      }
+      if (score > strength) { strength = score; coordinate = pos; }
+    }
+    return {coordinate, meanContrast: +(strength / (3 * (end - start + 1))).toFixed(1)};
+  }
+  function measure(left) {
+    const edges = {left: strongestEdge('x', left, 536, 597), right: strongestEdge('x', left + 74, 536, 597),
+      top: strongestEdge('y', 521, left + 8, left + 65), bottom: strongestEdge('y', 615, left + 8, left + 65),
+      plaqueTop: strongestEdge('y', 501, left + 8, left + 65)};
+    return {edges, width: edges.right.coordinate - edges.left.coordinate,
+      height: edges.bottom.coordinate - edges.top.coordinate,
+      plaqueHeight: edges.top.coordinate - edges.plaqueTop.coordinate};
+  }
+  // Fit each independently painted door and sign from the approved reference
+  // to actual composited pixels. Competing widths and heights give an image-
+  // based size estimate without depending on the drawing code's declared box.
+  const master = await createImageBitmap(await (await fetch(reference)).blob());
+  function fit(box, x, y, width, height) {
+    const template = new OffscreenCanvas(width, height).getContext('2d');
+    template.drawImage(master, ...box, 0, 0, width, height);
+    const referencePixels = template.getImageData(0, 0, width, height).data;
+    const samples = [];
+    for (let row = 1; row < height - 1; row += 2) {
+      for (let col = 1; col < width - 1; col += 2) {
+        const i = 4 * (row * width + col);
+        samples.push([col / width, row / height, referencePixels[i], referencePixels[i+1], referencePixels[i+2]]);
+      }
+    }
+    let best = {meanError: Infinity};
+    for (let w = width - 5; w <= width + 5; w++) {
+      for (let h = height - 5; h <= height + 5; h++) {
+        let error = 0;
+        for (const [u, v, r, g, b] of samples) {
+          const px = x + Math.round(u * w), py = y + Math.round(v * h);
+          error += Math.abs(r - pixel(px, py, 0)) + Math.abs(g - pixel(px, py, 1)) + Math.abs(b - pixel(px, py, 2));
+        }
+        const meanError = error / (samples.length * 3);
+        if (meanError < best.meanError) best = {width: w, height: h, meanError};
+      }
+    }
+    best.meanError = +best.meanError.toFixed(2);
+    return best;
+  }
+  const match = {
+    left: fit([446,648,247,310], 1338,521,74,94), right: fit([846,648,252,310], 1456,521,74,94),
+    leftSign: fit([444,603,251,44], 1337,501,76,20), rightSign: fit([844,603,257,44], 1455,501,76,20)
+  };
+  master.close();
+  return {left: measure(1338), right: measure(1456), match,
+    stone: [medianStone(1396, 418), medianStone(1425, 475)]};
 }
 
 function storySave() {
@@ -291,6 +391,68 @@ async function play(profile) {
     assert.equal(panelSweep.joins, 5);
     assert.ok(panelSweep.largestGap < 0.01, 'Continuous artwork covers the viewport');
     assert.equal(panelSweep.maxVerticalDrift, 0, 'The skyline never climbs with the runner');
+    let panoramaSha256, venueEvidence, entranceGeometry;
+    if (winterScenery) {
+      panoramaSha256 = await page.evaluate(async () => {
+        const inTravelOrder = new Set();
+        for (let distance = 0; distance <= 19200; distance += 160) {
+          for (const tile of LR_OSLO.layout(distance, eA, kA)) inTravelOrder.add(tile.image);
+        }
+        return Promise.all([...inTravelOrder].map(async image => {
+          const bytes = await (await fetch(image.currentSrc || image.src)).arrayBuffer();
+          const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+          return Array.from(hash, v => v.toString(16).padStart(2, '0')).join('');
+        }));
+      });
+      assert.deepEqual(panoramaSha256, approvedPanorama, 'The actual scrolling panorama matches every original v1.29 tile');
+      venueEvidence = await page.evaluate(() => {
+        const canvas = new OffscreenCanvas(Math.round(eA), Math.round(kA));
+        const ctx = canvas.getContext('2d', {willReadFrequently: true});
+        return [0, 6.5, 14, 24, 30.85, 35.2, 42, 48.99, 49, 50.5, 54, 57, 60].map(seconds => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          LR_OSLO.venue(ctx, eA, kA, seconds * 320);
+          const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          let painted = 0, left = canvas.width, right = -1, top = canvas.height, bottom = -1;
+          for (let a = 3; a < rgba.length; a += 4) {
+            if (!rgba[a]) continue;
+            const x = (a >>> 2) % canvas.width, y = Math.floor((a >>> 2) / canvas.width);
+            left = Math.min(left, x); right = Math.max(right, x);
+            top = Math.min(top, y); bottom = Math.max(bottom, y); painted++;
+          }
+          const view = LR_OSLO.projection(seconds * 320, eA, kA);
+          const nativeBounds = painted ? {left: (left - view.x) / view.scale, right: (right - view.x) / view.scale,
+            top: (top - view.y) / view.scale, bottom: (bottom - view.y) / view.scale} : null;
+          return {seconds, painted, nativeBounds};
+        });
+      });
+      assert.ok(venueEvidence.filter(p => p.seconds <= 49).every(p => p.painted === 0),
+        'No pixels from the office treatment appear during earlier phases');
+      assert.ok(venueEvidence.at(-1).painted > 200, 'Office treatment is visible at the actual final destination');
+      for (const sample of venueEvidence.filter(p => p.painted)) {
+        const b = sample.nativeBounds;
+        // Two-pixel tolerance covers world-to-device raster quantization.
+        assert.ok(b.left >= 5180 && b.right <= 5631 && b.top >= 312 && b.bottom <= 622,
+          'Paint must fit the existing office elevation: ' + JSON.stringify(sample));
+      }
+      const reference = await readFile(new URL('../assets/oslo/masters/venue/bankplassen-2.png', import.meta.url));
+      entranceGeometry = await page.evaluate(inspectDoors, 'data:image/png;base64,' + reference.toString('base64'));
+      const {left, right, stone, match} = entranceGeometry;
+      for (const door of [left, right]) {
+        assert.ok(Object.values(door.edges).every(edge => edge.meanContrast > 8), 'Independently visible door and plaque edges');
+        assert.ok(Math.abs(door.width - 74) <= 7 && Math.abs(door.height - 94) <= 7, JSON.stringify(door));
+      }
+      assert.ok(Math.abs(left.width - right.width) <= 5 && Math.abs(left.height - right.height) <= 5,
+        'The two painted doorways have the same proportions: ' + JSON.stringify(entranceGeometry));
+      assert.ok(Math.abs(left.edges.plaqueTop.coordinate - right.edges.plaqueTop.coordinate) <= 3 &&
+        Math.abs(left.plaqueHeight - right.plaqueHeight) <= 4, 'The plaques share a baseline and height');
+      for (const [key, fit] of Object.entries(match)) {
+        const sign = key.endsWith('Sign');
+        assert.ok(fit.meanError < 12 && Math.abs(fit.width - (sign ? 76 : 74)) <= 1 &&
+          Math.abs(fit.height - (sign ? 20 : 94)) <= 1, 'Rendered reference art dimensions: ' + JSON.stringify(match));
+      }
+      assert.ok(stone.every(([r, g, b]) => r - b >= 25 && r > g && g > b && r >= 135),
+        'Both sun-facing stone samples are sandy beige: ' + JSON.stringify(stone));
+    }
     const samples = [];
     const checkpoint = async (seconds, name) => {
       await page.waitForFunction(t => q.dead || q.chapterTime >= t, seconds, {polling: 100});
@@ -299,7 +461,7 @@ async function play(profile) {
       }));
       assert.equal(state.dead, false, JSON.stringify(state));
       samples.push(state);
-      if (name) await page.screenshot({path: output + '/Oslo-v129-' + name + '.png'});
+      if (name) await page.screenshot({path: output + '/' + shotName(name)});
       console.log(profile.name, state.time.toFixed(2), 'seconds', state.performance);
     };
     await checkpoint(6.5, mobile ? null : 'opera');
@@ -329,9 +491,36 @@ async function play(profile) {
         await session.detach();
       }
     }
+    let flyby;
+    if (winterScenery && !mobile) {
+      await checkpoint(30.85, 'flyby');
+      flyby = await page.evaluate(() => {
+        const canvas = new OffscreenCanvas(Math.round(eA), Math.round(kA));
+        const ctx = canvas.getContext('2d', {willReadFrequently: true});
+        function paintedAt(seconds) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          LR_OSLO_SLEIGH.draw(ctx, eA, kA, seconds, false, seconds * 320);
+          const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          let painted = 0, left = canvas.width, right = 0, top = canvas.height, bottom = 0;
+          for (let i = 3; i < pixels.length; i += 4) {
+            if (pixels[i] < 96) continue;
+            const x = (i >>> 2) % canvas.width, y = Math.floor((i >>> 2) / canvas.width);
+            left = Math.min(left, x); right = Math.max(right, x);
+            top = Math.min(top, y); bottom = Math.max(bottom, y); painted++;
+          }
+          return {painted, left, right, top, bottom};
+        }
+        return {chapterTime: q.chapterTime, visible: paintedAt(q.chapterTime),
+          before: paintedAt(20).painted, after: paintedAt(40).painted};
+      });
+      assert.equal(flyby.before, 0); assert.equal(flyby.after, 0);
+      assert.ok(flyby.visible.painted > 300 && flyby.visible.right - flyby.visible.left > 70,
+        'A visible sleigh and team cross the skyline at the camera checkpoint');
+    }
     await checkpoint(35.2, mobile ? 'mobile' : 'city-hall');
     await checkpoint(54);
-    await page.waitForFunction(() => q.dead || (q.won && LR_FINISH.actor(q, ni)?.depth > .32), null, {polling: 50});
+    await page.waitForFunction(depth => q.dead || (q.won && LR_FINISH.actor(q, ni)?.depth > depth),
+      winterScenery ? .43 : .32, {polling: 50});
     assert.equal(await page.evaluate(() => q.dead), false);
     const arrival = await page.evaluate(() => {
       const actor = LR_FINISH.actor(q, ni), door = LR_OSLO.entry(q);
@@ -342,7 +531,7 @@ async function play(profile) {
     assert.equal(arrival.phase, 'inside');
     assert.ok(arrival.frame >= 4 && arrival.frame <= 11 && arrival.scale < 1 && arrival.y < arrival.floor);
     assert.ok(Math.abs(arrival.x - arrival.door.x) < 50);
-    if (!mobile) await page.screenshot({path: output + '/Oslo-v129-bankplassen.png'});
+    if (!mobile) await page.screenshot({path: output + '/' + shotName('bankplassen')});
     await page.waitForFunction(() => longRun.state === 'over');
     const result = await page.evaluate(() => ({...osloProbe, won: q.won, cleared: q.cleared, time: q.chapterTime, text: document.querySelector('#results').innerText}));
     assert.equal(result.won, true);
@@ -381,7 +570,7 @@ async function play(profile) {
     assert.deepEqual(await page.evaluate(storySave), saved);
     assert.deepEqual(errors, []);
     if (standalone) assert.deepEqual([...requests], [navigationUrl], 'Playable HTML loads entirely from its document');
-    return {profile, documentSha256, textures, result, samples, snow, touchPassage, panelSweep, arrival, missedSlide, keptStorySave: true, pageErrors: errors};
+    return {profile, documentSha256, textures, result, samples, snow, touchPassage, panelSweep, panoramaSha256, venueEvidence, entranceGeometry, arrival, flyby, missedSlide, keptStorySave: true, pageErrors: errors};
   } finally {
     await context.close();
     if (documentServer) await new Promise(resolve => documentServer.close(resolve));

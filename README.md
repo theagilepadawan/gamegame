@@ -4,6 +4,16 @@
 
 This version starts exclusively from the supplied **The-Long-Run-New-York-NBIM-Arcade (1).html**. The source hash is recorded in `BASELINE.json`. All 40 original art, audio, font and identity source assets are preserved byte for byte; the runtime uses new scenery and venue art where described below.
 
+## Version 1.30 — Winter at Bankplassen
+
+Unzip the playable game and open **The-Long-Run-Christmas-in-Oslo.html**. On the harbourfront, **Greet Nicolai** plays his recorded laugh and a hand-painted wave. Choose **Start the delivery** to hear *Winter Level Chorus*. A walker and terrier, two friends with warm drinks and a commuter share the route. Watch the sky over the waterfront around the halfway mark. The last parcel goes through the bronze doors marked **Norges Bank** at Bankplassen 2.
+
+The canonical development server opens on the New York Story menu. Use `/?mode=oslo` for a direct Christmas entry. The standalone seasonal edition remembers a mode you pick. The winter menu works in portrait and landscape. Gameplay uses landscape on a phone.
+
+[The front page in motion](release/Oslo-v130-front-page.mp4?raw=1) · [Winter delivery clip](release/Oslo-v130-winter-delivery.mp4?raw=1) · [Entrance before and after](release/Oslo-v130-entrance-comparison.jpg?raw=1) · [Verification](docs/verification-v130.md)
+
+For editing, extract the [game source](release/The-Long-Run-Cutscene-Handoff.zip?raw=1) and [native artwork](release/Oslo-v130-Masters.zip?raw=1) into the same folder. Run `node build.mjs` in the extracted `game/` directory. [Release checksums](release/SHA256SUMS.txt)
+
 ## Version 1.29 — Grete’s Christmas delivery
 
 Choose **Christmas in Oslo** and **Start the delivery**. Jump the wheeled parcels, slide under the hanging garlands and carry Grete’s gift across Oslo to Bankplassen. The signs hang from above and leave an open passage under the lights. Grete sends a delivery note when you clear particular parcels. Returning to Story restores your New York runner and chapter.
@@ -11,8 +21,6 @@ Choose **Christmas in Oslo** and **Start the delivery**. Jump the wheeled parcel
 Nicolai wears an illustrated garnet coat with shearling trim, embroidered cuffs, brass buttons and leather boots. Layered snow drifts across the harbour and the promenade. Reduced-motion mode keeps the route clear of animated snow.
 
 [Gameplay clip](release/Oslo-v129-delivery.mp4?raw=1) · [Costume and parcel details](release/Oslo-v129-details.jpg?raw=1) · [Nicolai’s run cycle](release/Oslo-v129-run-cycle.webp?raw=1) · [All 32 poses](release/Oslo-v129-costume-poses.png?raw=1) · [Verification](docs/verification-v129.md)
-
-For editing, extract the [game source](release/The-Long-Run-Cutscene-Handoff.zip?raw=1) and [native artwork](release/Oslo-v129-Masters.zip?raw=1) into the same folder. Run `node build.mjs` in the extracted `game/` directory. [Release checksums](release/SHA256SUMS.txt)
 
 ## Version 1.28 — Christmas in Oslo
 

@@ -17,6 +17,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = ROOT / "release"
 HTML = RELEASE / "The-Long-Run-NBIM.html"
+PLAYABLE_ENTRY = "The-Long-Run-Christmas-in-Oslo.html"
 ARCHIVE = RELEASE / "The-Long-Run-NBIM.zip"
 HANDOFF = RELEASE / "The-Long-Run-Cutscene-Handoff.zip"
 # A fixed timestamp and file mode make identical inputs produce identical ZIPs.
@@ -105,12 +106,12 @@ def read_entry(archives, name):
 
 def verify_game(html, version):
     with zipfile.ZipFile(ARCHIVE) as archive:
-        if set(archive.namelist()) != {HTML.name, "READ-ME.txt"}:
+        if sorted(archive.namelist()) != sorted([PLAYABLE_ENTRY, "READ-ME.txt"]):
             raise ValueError("Playable ZIP has unexpected contents")
         corrupt = archive.testzip()
         if corrupt is not None:
             raise ValueError(f"Playable ZIP failed CRC verification: {corrupt}")
-        if archive.read(HTML.name) != html:
+        if archive.read(PLAYABLE_ENTRY) != html:
             raise ValueError("Playable ZIP HTML differs from the current build")
         expected_heading = f"THE LONG RUN - NBIM ARCADE - VERSION {version}\n"
         if not archive.read("READ-ME.txt").decode("utf-8").startswith(expected_heading):
@@ -120,7 +121,7 @@ def verify_game(html, version):
 def package_game(html, version):
     readme = f"""THE LONG RUN - NBIM ARCADE - VERSION {version}
 
-Unzip this folder, then open {HTML.name} in a current browser.
+Unzip this folder, then open {PLAYABLE_ENTRY} in a current browser.
 The HTML includes the game code, artwork, fonts and music. No installation
 or build step is needed to play it. For an intranet or website, upload the
 HTML as a normal static page.
@@ -129,8 +130,9 @@ Story follows Opening Bell, Midtown and Central Park. Endless offers seeded
 courses and unlocks after finishing all three Story chapters. Story has no
 scoreboard. Chapter progress and Endless scores are saved by the browser.
 
-Choose Christmas in Oslo on the title screen to play a separate winter
-delivery with Santa Nicolai. It is available from your first visit.
+On a first visit the download opens Christmas in Oslo. Start the delivery
+to play the winter chapter with Santa Nicolai. Select Story or Endless
+on the title screen to return to New York.
 
 Source and maintenance instructions:
 https://github.com/theagilepadawan/gamegame
@@ -138,7 +140,7 @@ https://github.com/theagilepadawan/gamegame
     temporary = ARCHIVE.with_suffix(".zip.tmp")
     try:
         with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-            for name, data in [(HTML.name, html), ("READ-ME.txt", readme)]:
+            for name, data in [(PLAYABLE_ENTRY, html), ("READ-ME.txt", readme)]:
                 entry = zipfile.ZipInfo(name, date_time=ZIP_DATE)
                 entry.create_system = 3
                 entry.compress_type = zipfile.ZIP_DEFLATED
@@ -147,7 +149,7 @@ https://github.com/theagilepadawan/gamegame
         # Verify the new file before replacing the previous deliverable.
         with zipfile.ZipFile(temporary) as archive:
             corrupt = archive.testzip()
-            if corrupt is not None or archive.read(HTML.name) != html:
+            if corrupt is not None or archive.read(PLAYABLE_ENTRY) != html:
                 raise ValueError("New playable ZIP failed CRC or HTML identity verification")
         temporary.replace(ARCHIVE)
     finally:
@@ -256,6 +258,7 @@ def main():
     files, omitted = write_checksums(version, html_hash)
     print(json.dumps({"version": version, "archive": ARCHIVE.relative_to(ROOT).as_posix(),
                       "bytes": ARCHIVE.stat().st_size, "sha256": file_digest(ARCHIVE),
+                      "entry": PLAYABLE_ENTRY,
                       "htmlBytes": len(html), "htmlSha256": html_hash,
                       "crcVerified": True, "htmlByteIdentical": True,
                       "sourceArchives": [{"filename": path.name, "bytes": path.stat().st_size,
