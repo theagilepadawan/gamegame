@@ -20,7 +20,11 @@ In the final 1440 × 810 gameplay capture at 59.94 seconds, the 171,837 pixels c
 
 The ZIP contains one playable HTML file. A browser loaded that entry under its distributed filename on a fresh profile, disconnected after loading the document, and launched the delivery with zero asset requests or page errors.
 
-Desktop and touch-emulated Chromium ran the title, greeting, original laughter, reduced-motion still, replay and return to Story. Both keyboard and touch could trigger the greeting and replay it. A portrait visitor could greet Nicolai, turn the phone, resume and return to the winter title. The frame timings describe this cloud browser. [Title browser report](../release/Oslo-v130-title-browser.json)
+Desktop and touch-emulated Chromium ran the title, greeting, original laughter, reduced-motion still, replay and return to Story. Both keyboard and touch could trigger the greeting and replay it. A direct Christmas launch and reselection used *Jingle Jamboree*, starting a run used *Winter Level Chorus*, and selecting Story restored the New York lounge recording. Tests matched the playing media elements to their file hashes, verified silent mute across tab changes, and exercised browser gesture recovery. A portrait visitor could greet Nicolai, turn the phone, resume and return to the winter title. The frame timings describe this cloud browser. [Title browser report](../release/Oslo-v130-title-browser.json)
+
+The front-page clip captures the final title music, greeting and launch from the released HTML. The 19.93-second gameplay clip uses three excerpts of a collision-enabled delivery captured from the `d0354cf6…9d89` candidate immediately before the title music changed. Its footage uses the same course, office artwork and embedded *Winter Level Chorus* recording. It includes the early quay, the midpoint sleigh and the Bankplassen arrival.
+
+On the final HTML, both Chromium profiles cleared all 11 obstacles, entered through the left Bankplassen doorway and preserved the previous Story selection. Standing under the first garland triggered the expected collision. The desktop gameplay samples measured 55.8–59.0 fps (16.8 ms p95). Touch-emulated gameplay measured 59.0–60.0 fps (16.7 ms p95). Both runs matched all six original panorama hashes and the independently measured doorway and fascia dimensions. [Course browser report](../release/Oslo-v130-course-browser.json)
 
 ## Reproduce
 
