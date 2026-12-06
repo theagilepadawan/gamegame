@@ -29,6 +29,8 @@ Grete’s first two lines appeared after their corresponding clears. The existin
 
 Paired frames with and without snowfall showed brighter snow pixels in all four horizontal quarters of each scene. Enabling reduced motion during the run immediately stopped the snowfall in both renderers. The compact measurements were taken in Chromium touch emulation. [Raw browser results](../release/Oslo-v129-browser.json)
 
+The offline regression checked 40 baseline asset hashes, audio, city art and chapter switching. The Endless browser tests completed 32 skill traversals, four earned triple-jump routes and eight pace transitions across both runners and viewport sizes, with zero damage or errors. The deterministic course, seasonal physics, Story route and mode tests also passed.
+
 ## Reproduce the checks
 
 ```sh
