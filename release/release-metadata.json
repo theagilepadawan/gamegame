@@ -1,18 +1,18 @@
 {
-  "version": "1.31.0",
+  "version": "1.31.1",
   "archive": "release/The-Long-Run-NBIM.zip",
-  "bytes": 67438081,
-  "sha256": "b3f8989e078b4f8b13553b23356827598634844c73d6e9055c9edaf9f4a6dd1c",
+  "bytes": 67437171,
+  "sha256": "fc0fab9e80d619db60b67c5c11518e1bf4e8d0cbb3f5143709f0dab0a469c41d",
   "entry": "The-Long-Run-Christmas-in-Oslo.html",
-  "htmlBytes": 90399661,
-  "htmlSha256": "18502467fb1ecef91c339e12e06710092b41dbab880428af2842231296f6f33f",
+  "htmlBytes": 90397717,
+  "htmlSha256": "7ff90ac4a3bb5a7cb0a04bd9a88d98f586501efdf5e8a03929120c49bf1424b7",
   "crcVerified": true,
   "htmlByteIdentical": true,
   "sourceArchives": [
     {
       "filename": "The-Long-Run-Cutscene-Handoff.zip",
-      "bytes": 74910525,
-      "sha256": "7403594eb2f78e65e481a4eb39b9d5ad2d5a37e397d13560371748bebd9e3bd7"
+      "bytes": 75716287,
+      "sha256": "9f9c9b5003c9c5e0b62c29aaa9fcc8459a11be3cbaabda85f22228dc0bddd4eb"
     },
     {
       "filename": "Oslo-v131-Masters.zip",
@@ -31,9 +31,12 @@
     "Oslo-v131-arrival.mp4",
     "Oslo-v131-bankplassen.png",
     "Oslo-v131-course-browser.json",
+    "Oslo-v131-ending-patch.jpg",
     "Oslo-v131-ending.jpg",
     "Oslo-v131-entry-detail.jpg",
     "Oslo-v131-flyby.png",
+    "Oslo-v131-hud-patch.jpg",
+    "Oslo-v131-layout-browser.json",
     "Oslo-v131-title-browser.json",
     "Oslo-v131-title-desktop.jpg",
     "Oslo-v131-title-mobile.jpg"

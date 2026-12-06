@@ -1,0 +1,556 @@
+{
+  "standalone": true,
+  "documentPath": "release/The-Long-Run-NBIM.html",
+  "documentSha256": "7ff90ac4a3bb5a7cb0a04bd9a88d98f586501efdf5e8a03929120c49bf1424b7",
+  "chromium": "156.0.8078.79",
+  "captures": {
+    "hud": "Oslo-v131-hud-patch.jpg",
+    "result": "Oslo-v131-ending-patch.jpg"
+  },
+  "reports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 810,
+      "sha256": "7ff90ac4a3bb5a7cb0a04bd9a88d98f586501efdf5e8a03929120c49bf1424b7",
+      "hudSamples": [
+        {
+          "time": 6.600000000000118,
+          "stage": "block",
+          "strip": {
+            "x": 440,
+            "y": 756.65625,
+            "width": 560,
+            "height": 25,
+            "right": 1000,
+            "bottom": 781.65625,
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "track": {
+            "x": 440,
+            "y": 774.65625,
+            "width": 560,
+            "height": 7,
+            "right": 1000,
+            "bottom": 781.65625,
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "ticker": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "speaker": "",
+          "text": "",
+          "region": "BJØRVIKA",
+          "percent": "11%",
+          "fill": "scaleX(0.108333)",
+          "centerError": 0,
+          "bottomSpace": 28.34375,
+          "controls": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "right": 0,
+              "bottom": 0,
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "right": 0,
+              "bottom": 0,
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1"
+            }
+          ],
+          "overlap": false
+        },
+        {
+          "time": 33.80833333333206,
+          "stage": "block",
+          "strip": {
+            "x": 440,
+            "y": 756.65625,
+            "width": 560,
+            "height": 25,
+            "right": 1000,
+            "bottom": 781.65625,
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "track": {
+            "x": 440,
+            "y": 774.65625,
+            "width": 560,
+            "height": 7,
+            "right": 1000,
+            "bottom": 781.65625,
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "ticker": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "speaker": "",
+          "text": "",
+          "region": "RÅDHUSPLASSEN",
+          "percent": "HARBOUR ROAD · 56%",
+          "fill": "scaleX(0.561944)",
+          "centerError": 0,
+          "bottomSpace": 28.34375,
+          "controls": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "right": 0,
+              "bottom": 0,
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "right": 0,
+              "bottom": 0,
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1"
+            }
+          ],
+          "overlap": false
+        },
+        {
+          "time": 53.29999999999762,
+          "stage": "block",
+          "strip": {
+            "x": 440,
+            "y": 756.65625,
+            "width": 560,
+            "height": 25,
+            "right": 1000,
+            "bottom": 781.65625,
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "track": {
+            "x": 440,
+            "y": 774.65625,
+            "width": 560,
+            "height": 7,
+            "right": 1000,
+            "bottom": 781.65625,
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "ticker": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "speaker": "",
+          "text": "",
+          "region": "BANKPLASSEN",
+          "percent": "HARBOUR ROAD · 89%",
+          "fill": "scaleX(0.886806)",
+          "centerError": 0,
+          "bottomSpace": 28.34375,
+          "controls": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "right": 0,
+              "bottom": 0,
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "right": 0,
+              "bottom": 0,
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1"
+            }
+          ],
+          "overlap": false
+        }
+      ],
+      "result": {
+        "heading": "God jul!",
+        "words": {
+          "God": {
+            "x": 500,
+            "y": 324.15625,
+            "width": 114.03125,
+            "height": 70,
+            "right": 614.03125,
+            "bottom": 394.15625
+          },
+          "jul!": {
+            "x": 622.15625,
+            "y": 324.15625,
+            "width": 75.53125,
+            "height": 70,
+            "right": 697.6875,
+            "bottom": 394.15625
+          }
+        },
+        "h": {
+          "x": 500,
+          "y": 333.15625,
+          "width": 440,
+          "height": 52.1875,
+          "right": 940,
+          "bottom": 385.34375
+        },
+        "menu": {
+          "x": 565,
+          "y": 425.84375,
+          "width": 310,
+          "height": 47,
+          "right": 875,
+          "bottom": 472.84375
+        },
+        "boxGap": 40.5,
+        "fontGap": 31.6875,
+        "tickerVisible": false,
+        "cleared": 11,
+        "hits": [],
+        "menuReachable": true,
+        "headingInkBottom": 398,
+        "inkToMenuGap": 27.84375
+      },
+      "errors": [],
+      "profile": {
+        "name": "desktop",
+        "viewport": {
+          "width": 1440,
+          "height": 810
+        },
+        "touch": false
+      },
+      "documentSha256": "7ff90ac4a3bb5a7cb0a04bd9a88d98f586501efdf5e8a03929120c49bf1424b7"
+    },
+    {
+      "name": "phone",
+      "width": 740,
+      "height": 360,
+      "sha256": "7ff90ac4a3bb5a7cb0a04bd9a88d98f586501efdf5e8a03929120c49bf1424b7",
+      "hudSamples": [
+        {
+          "time": 6.6083333333334515,
+          "stage": "block",
+          "strip": {
+            "x": 185,
+            "y": 328.40625,
+            "width": 370,
+            "height": 19,
+            "right": 555,
+            "bottom": 347.40625,
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "track": {
+            "x": 185,
+            "y": 340.40625,
+            "width": 370,
+            "height": 7,
+            "right": 555,
+            "bottom": 347.40625,
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "ticker": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "speaker": "",
+          "text": "",
+          "region": "BJØRVIKA",
+          "percent": "11%",
+          "fill": "scaleX(0.108472)",
+          "centerError": 0,
+          "bottomSpace": 12.59375,
+          "controls": [
+            {
+              "x": 20,
+              "y": 285,
+              "width": 63,
+              "height": 63,
+              "right": 83,
+              "bottom": 348,
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1"
+            },
+            {
+              "x": 657,
+              "y": 285,
+              "width": 63,
+              "height": 63,
+              "right": 720,
+              "bottom": 348,
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1"
+            }
+          ],
+          "overlap": false
+        },
+        {
+          "time": 33.80833333333206,
+          "stage": "block",
+          "strip": {
+            "x": 185,
+            "y": 328.40625,
+            "width": 370,
+            "height": 19,
+            "right": 555,
+            "bottom": 347.40625,
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "track": {
+            "x": 185,
+            "y": 340.40625,
+            "width": 370,
+            "height": 7,
+            "right": 555,
+            "bottom": 347.40625,
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "ticker": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "speaker": "",
+          "text": "",
+          "region": "RÅDHUSPLASSEN",
+          "percent": "HARBOUR ROAD · 56%",
+          "fill": "scaleX(0.561806)",
+          "centerError": 0,
+          "bottomSpace": 12.59375,
+          "controls": [
+            {
+              "x": 20,
+              "y": 285,
+              "width": 63,
+              "height": 63,
+              "right": 83,
+              "bottom": 348,
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1"
+            },
+            {
+              "x": 657,
+              "y": 285,
+              "width": 63,
+              "height": 63,
+              "right": 720,
+              "bottom": 348,
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1"
+            }
+          ],
+          "overlap": false,
+          "controlClearance": {
+            "left": 102,
+            "right": 102
+          }
+        },
+        {
+          "time": 53.29999999999762,
+          "stage": "block",
+          "strip": {
+            "x": 185,
+            "y": 328.40625,
+            "width": 370,
+            "height": 19,
+            "right": 555,
+            "bottom": 347.40625,
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "track": {
+            "x": 185,
+            "y": 340.40625,
+            "width": 370,
+            "height": 7,
+            "right": 555,
+            "bottom": 347.40625,
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "ticker": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0,
+            "display": "none",
+            "visibility": "visible",
+            "opacity": "1"
+          },
+          "speaker": "",
+          "text": "",
+          "region": "BANKPLASSEN",
+          "percent": "HARBOUR ROAD · 89%",
+          "fill": "scaleX(0.886806)",
+          "centerError": 0,
+          "bottomSpace": 12.59375,
+          "controls": [
+            {
+              "x": 20,
+              "y": 285,
+              "width": 63,
+              "height": 63,
+              "right": 83,
+              "bottom": 348,
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1"
+            },
+            {
+              "x": 657,
+              "y": 285,
+              "width": 63,
+              "height": 63,
+              "right": 720,
+              "bottom": 348,
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1"
+            }
+          ],
+          "overlap": false
+        }
+      ],
+      "result": {
+        "heading": "God jul!",
+        "words": {
+          "God": {
+            "x": 150,
+            "y": 128.09375,
+            "width": 62.921875,
+            "height": 38,
+            "right": 212.921875,
+            "bottom": 166.09375
+          },
+          "jul!": {
+            "x": 217.40625,
+            "y": 128.09375,
+            "width": 41.671875,
+            "height": 38,
+            "right": 259.078125,
+            "bottom": 166.09375
+          }
+        },
+        "h": {
+          "x": 150,
+          "y": 133.09375,
+          "width": 440,
+          "height": 28.796875,
+          "right": 590,
+          "bottom": 161.890625
+        },
+        "menu": {
+          "x": 215,
+          "y": 187.890625,
+          "width": 310,
+          "height": 36,
+          "right": 525,
+          "bottom": 223.890625
+        },
+        "boxGap": 26,
+        "fontGap": 21.796875,
+        "tickerVisible": false,
+        "cleared": 11,
+        "hits": [],
+        "menuReachable": true,
+        "headingInkBottom": 169,
+        "inkToMenuGap": 18.890625
+      },
+      "errors": [],
+      "profile": {
+        "name": "phone",
+        "viewport": {
+          "width": 740,
+          "height": 360
+        },
+        "touch": true
+      },
+      "documentSha256": "7ff90ac4a3bb5a7cb0a04bd9a88d98f586501efdf5e8a03929120c49bf1424b7"
+    }
+  ]
+}
