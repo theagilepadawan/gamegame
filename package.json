@@ -1,6 +1,6 @@
 {
   "name": "nbim-the-long-run",
-  "version": "1.31.1",
+  "version": "1.31.2",
   "private": true,
   "type": "module",
   "description": "NBIM Arcade: Story and Endless, based entirely on the supplied branded game.",

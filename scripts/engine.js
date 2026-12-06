@@ -22742,6 +22742,7 @@ function Ko(e24 = zA, A = {}) {
   if (e24 === "endless" && window.LR_CH && !LR_CH.endlessUnlocked()) {
     LR_CH.locked(m('[data-mode="endless"]')); return;
   }
+  resetOsloGift();
   window.LR_CINEMA?.cancel();
   window.LR_BRIEFING?.cancel();
   window.LR_OSLO_TITLE.setActive(false);
@@ -22760,6 +22761,35 @@ function Ko(e24 = zA, A = {}) {
   // Portrait may immediately pause the run. Apply that state after showing the run UI.
   fQ();
 }
+const osloGift = m("#oslo-gift"), openOsloGift = m("#oslo-open-gift"), osloGiftCode = m("#oslo-gift-code");
+function resetOsloGift(available = false) {
+  osloGift.hidden = !available;
+  osloGift.dataset.opened = "false";
+  openOsloGift.setAttribute("aria-expanded", "false");
+  openOsloGift.setAttribute("aria-label", "Open present");
+  openOsloGift.removeAttribute("aria-disabled");
+  osloGiftCode.removeAttribute("tabindex");
+  osloGiftCode.textContent = "";
+}
+openOsloGift.onclick = () => {
+  if (osloGift.hidden || osloGift.dataset.opened === "true" || b !== "over" || !q?.won || q.districtId !== "oslo") return;
+  osloGift.dataset.opened = "true";
+  openOsloGift.setAttribute("aria-expanded", "true");
+  openOsloGift.setAttribute("aria-disabled", "true");
+  openOsloGift.setAttribute("aria-label", "Opened present");
+  osloGiftCode.tabIndex = 0;
+  const v7g = "dGhlLWxvbmctcnVuLTU4YTkyMWY=";
+  osloGiftCode.textContent = atob(v7g);
+  m("#results").dataset.primary = "home";
+};
+osloGiftCode.addEventListener("focus", () => {
+  if (!osloGiftCode.textContent) return;
+  const range = document.createRange();
+  range.selectNodeContents(osloGiftCode);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+});
 function completeRunPresentation() {
   qQ();
 }
@@ -22790,7 +22820,9 @@ function qQ() {
   if (story && q.won && q.districtId === "park" && window.LR_CH && !LR_CH.endlessUnlocked()) m("#result-detail").textContent = "Finish every Story chapter to open Endless.";
   const results = m("#results"), primaryId = next ? "next-chapter" : q.won && story ? "home" : "restart";
   const primary = document.getElementById(primaryId), actions = results.querySelector(".result-actions");
-  results.dataset.primary = primaryId;
+  const showGift = story && q.districtId === "oslo" && q.won;
+  resetOsloGift(showGift);
+  results.dataset.primary = showGift ? openOsloGift.id : primaryId;
   m("#next-chapter").classList.toggle("hidden", !next);
   m("#next-chapter").hidden = !next;
   if (next) m("#next-chapter").innerHTML = "Next: " + Ot[next].name + ' <span aria-hidden="true">→</span>';
@@ -22804,7 +22836,7 @@ function qQ() {
   }
   if (actions && primary) actions.prepend(primary);
   results.classList.remove("hidden");
-  primary?.focus({ preventScroll: true });
+  (showGift ? openOsloGift : primary)?.focus({ preventScroll: true });
   q.won || CA(180, 0.25, "triangle", 0.04, 60);
 }
 function sr() {
@@ -22815,6 +22847,7 @@ function CQ() {
   if (q?.won) m("#touch-controls").classList.add("hidden");
 }
 function Cu(e24 = true) {
+  resetOsloGift();
   if (beforeOslo) {
     at = beforeOslo.district;
     PA = beforeOslo.character;

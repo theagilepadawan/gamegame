@@ -987,8 +987,79 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 [data-play-mode="oslo"] #intro #chapter-description,
 .stage[data-location="oslo"] #results :is(#cause, #result-detail):empty { display: none; }
 .stage[data-location="oslo"] #result-heading:lang(nb) { white-space: nowrap; }
-.stage[data-location="oslo"] #results[data-primary="home"] .result-actions {
-  margin-block-start: clamp(26px, 5vh, 46px);
+#oslo-gift[hidden] { display: none; }
+.results-panel:has(#oslo-gift:not([hidden])) {
+  --gift-art-size: clamp(146px, 25vh, 236px);
+  width: min(470px, 100%); text-align: center;
+}
+.results-panel:has(#oslo-gift:not([hidden])) #result-heading {
+  margin: .12em 0 .04em;
+}
+.results-panel:has(#oslo-gift:not([hidden])) .result-actions {
+  margin-block-start: clamp(16px, 2.8vh, 28px);
+}
+#oslo-gift {
+  position: relative; display: grid; justify-items: center; isolation: isolate;
+  margin: 0 auto; width: min(100%, 300px); padding-block-start: calc(10px + var(--gift-art-size) * .18);
+}
+#oslo-open-gift {
+  display: grid; justify-items: center; align-items: center; grid-template-rows: var(--gift-art-size) 38px;
+  width: max-content; max-width: 100%; padding: 0 5px; border: 0; border-radius: 12px;
+  background: transparent; color: #f6dfb8; box-shadow: none; touch-action: manipulation;
+}
+#oslo-open-gift:focus-visible { outline: 2px solid #f1cf91; outline-offset: 3px; }
+#oslo-open-gift[aria-disabled="true"] { cursor: default; }
+.oslo-gift-art { position: relative; display: block; width: var(--gift-art-size); aspect-ratio: 1; pointer-events: none; }
+.oslo-gift-art > span { position: absolute; inset: 0; background-position: center; background-size: contain; background-repeat: no-repeat; }
+.oslo-gift-base { background-image: url("assets/oslo-christmas/victory-gift-base.webp"); }
+.oslo-gift-lid {
+  background-image: url("assets/oslo-christmas/victory-gift-lid.webp");
+  transform-origin: 52% 50%; transition: transform 460ms cubic-bezier(.2,.72,.25,1);
+}
+#oslo-gift[data-opened="true"] .oslo-gift-lid { transform: translate(1.5%, -18%) rotate(2deg); }
+.oslo-gift-hint {
+  display: block; font: 500 13px/1.4 var(--sans); letter-spacing: .015em;
+  text-decoration: underline; text-decoration-color: #d3ac7199; text-underline-offset: 4px;
+}
+#oslo-open-gift:hover .oslo-gift-hint { text-decoration-color: currentColor; }
+#oslo-gift[data-opened="true"] .oslo-gift-hint { visibility: hidden; }
+#oslo-gift-code {
+  position: absolute; inset: auto auto 2px; display: grid; place-items: center;
+  min-height: 34px; margin: 0; padding: 4px 15px 4px 24px;
+  background: radial-gradient(circle at 11px 50%, #62412b 0 1.7px, #d1aa70 2px 3px, transparent 3.5px),
+    linear-gradient(100deg, #e4c19a, #ffedcd 18%, #f2d6a9);
+  border: 1px solid #dfb57b; border-radius: 5px 3px 3px 5px;
+  box-shadow: 0 2px 4px #180c036b, inset 0 0 0 2px #f9e5c33d;
+  color: #39271e; font: 600 clamp(13px,1.15vw,16px)/1.35 ui-monospace, monospace;
+  white-space: nowrap; -webkit-user-select: all; user-select: all; -webkit-touch-callout: default;
+}
+#oslo-gift-code:empty { opacity: 0; pointer-events: none; }
+#oslo-gift-code:not(:empty)::before {
+  content: ""; position: absolute; left: 10px; bottom: 50%; width: 1px; height: 29px;
+  transform-origin: center bottom; transform: rotate(32deg); background: #bb9161;
+}
+#oslo-gift-code:not(:empty) { animation: oslo-gift-tag-in 230ms 180ms ease-out backwards; }
+@keyframes oslo-gift-tag-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#oslo-gift-code:focus-visible { outline: 2px solid #fff3d8; outline-offset: 3px; }
+@media (max-height: 580px) and (orientation: landscape) {
+  .results-panel:has(#oslo-gift:not([hidden])) {
+    --gift-art-size: clamp(112px, 41vh, 194px);
+    display: grid; width: min(620px, 94%); align-items: center;
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1fr); column-gap: clamp(12px,4vw,45px);
+    grid-template-areas: "gift tag" "gift greeting" "gift actions";
+  }
+  .results-panel:has(#oslo-gift:not([hidden])) #result-tag { grid-area: tag; align-self: end; }
+  .results-panel:has(#oslo-gift:not([hidden])) #result-heading { grid-area: greeting; }
+  .results-panel:has(#oslo-gift:not([hidden])) .result-actions { grid-area: actions; align-self: start; margin-top: 13px; }
+  #oslo-gift { grid-area: gift; padding-block-start: calc(var(--gift-art-size) * .18); }
+  .stage:has(#oslo-gift:not([hidden])) .now-playing { top: auto; bottom: max(4px, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #oslo-gift .oslo-gift-lid { transition: none; }
+  #oslo-gift-code:not(:empty) { animation: none; }
 }
 [data-play-mode="oslo"] #intro .mode-switch { margin: clamp(16px,3vh,30px) 0 18px; gap: 5px; }
 [data-play-mode="oslo"] #intro .mode-switch button {
