@@ -1,22 +1,23 @@
 {
-  "version": "1.29.0",
+  "version": "1.30.0",
   "archive": "release/The-Long-Run-NBIM.zip",
-  "bytes": 59680078,
-  "sha256": "10b73fe977aee74750cc94de04d70072f571b0198d0ee39c0df602a6339317ae",
-  "htmlBytes": 80045075,
-  "htmlSha256": "ef7cc158b9c21ab16b506d7460ed84b7a5aaa9e2cd51853a7e2f58a0296d3054",
+  "bytes": 67406724,
+  "sha256": "d7ee7e239947ed16cd7e818e924952386e87198da067813eec98a2421e643b23",
+  "entry": "The-Long-Run-Christmas-in-Oslo.html",
+  "htmlBytes": 90355780,
+  "htmlSha256": "a1815cbd0c3b638b6e8cb2bc26c69a8fc81736868a2aaaab041a73ec26faa138",
   "crcVerified": true,
   "htmlByteIdentical": true,
   "sourceArchives": [
     {
       "filename": "The-Long-Run-Cutscene-Handoff.zip",
-      "bytes": 68713474,
-      "sha256": "eccf4dddfbf97c7cd611201b5d1b9c2b3bb594d27f0aae644683de1143b04983"
+      "bytes": 76251253,
+      "sha256": "7bbad9420f4bfef6a83d7242bb855051d761ca5f56ecd42095316b2372b140b1"
     },
     {
-      "filename": "Oslo-v129-Masters.zip",
-      "bytes": 61739717,
-      "sha256": "22e693546403a73093c5357d639b096cc23f91ce90aab92b04a5dc57c6eabdb1"
+      "filename": "Oslo-v130-Masters.zip",
+      "bytes": 72751979,
+      "sha256": "3cce81e4364581e24cee8c1338f007dea8cb7c2c1a9d7e26c3b34d88e9fb0e40"
     }
   ],
   "checksums": [
@@ -26,17 +27,17 @@
     "City-Asset-Choices.png",
     "Park-Asset-Choices.png",
     "The-Long-Run-Cutscene-Handoff.zip",
-    "Oslo-v129-Masters.zip",
-    "Oslo-v129-bankplassen.png",
-    "Oslo-v129-browser.json",
-    "Oslo-v129-city-hall.png",
-    "Oslo-v129-costume-poses.png",
-    "Oslo-v129-delivery.mp4",
-    "Oslo-v129-details.jpg",
-    "Oslo-v129-mobile.png",
-    "Oslo-v129-opera.png",
-    "Oslo-v129-run-cycle.webp",
-    "Oslo-v129-title.jpg"
+    "Oslo-v130-Masters.zip",
+    "Oslo-v130-bankplassen.png",
+    "Oslo-v130-course-browser.json",
+    "Oslo-v130-entrance-comparison.jpg",
+    "Oslo-v130-flyby.png",
+    "Oslo-v130-front-page.mp4",
+    "Oslo-v130-opera.png",
+    "Oslo-v130-title-browser.json",
+    "Oslo-v130-title-desktop.jpg",
+    "Oslo-v130-title-mobile.jpg",
+    "Oslo-v130-winter-delivery.mp4"
   ],
   "omitted": []
 }

@@ -1,0 +1,322 @@
+{
+  "standalone": true,
+  "documentSha256": "a1815cbd0c3b638b6e8cb2bc26c69a8fc81736868a2aaaab041a73ec26faa138",
+  "chromium": "156.0.8078.79",
+  "canonicalFreshMode": "chapter",
+  "reports": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "controls": {
+        "#start": {
+          "x": 93.59375,
+          "y": 556.328125,
+          "width": 260,
+          "height": 48,
+          "inside": true,
+          "reachable": true
+        },
+        "#oslo-greet": {
+          "x": 369.59375,
+          "y": 558.328125,
+          "width": 89.296875,
+          "height": 44,
+          "inside": true,
+          "reachable": true
+        },
+        "[data-mode=\"chapter\"]": {
+          "x": 93.59375,
+          "y": 508.328125,
+          "width": 55.921875,
+          "height": 30,
+          "inside": true,
+          "reachable": true
+        },
+        "[data-mode=\"oslo\"]": {
+          "x": 261.65625,
+          "y": 508.328125,
+          "width": 120.140625,
+          "height": 30,
+          "inside": true,
+          "reachable": true
+        },
+        "#sound": {
+          "x": 1288,
+          "y": 23,
+          "width": 36,
+          "height": 36,
+          "inside": true,
+          "reachable": true
+        }
+      },
+      "frameTiming": {
+        "frames": 90,
+        "fps": 49.5,
+        "frameP95Ms": 33.4
+      },
+      "greeting": {
+        "poses": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "originalLaugh": true,
+        "replay": true,
+        "silentAutomaticWave": true
+      },
+      "snow": {
+        "moving": true,
+        "paintedSample": 225,
+        "reducedMotionStatic": true,
+        "hiddenEventStopped": true
+      },
+      "successfulLaunch": true,
+      "score": {
+        "winterTitle": {
+          "duration": 137.2,
+          "loop": true,
+          "sha256": "4ad8003c0949469d2eee759084fc6e21784576e545e90c5e22e233d11c63ff36"
+        },
+        "winterRun": {
+          "duration": 77.8,
+          "loop": true,
+          "sha256": "2a32d5ebfeefb6a8ab56d4b89a85a5f8ea4ad921d78b7fd124d21f01135378f9"
+        },
+        "storyTitle": {
+          "duration": 72.88,
+          "loop": true,
+          "sha256": "c00d02e874e1ed0d387849055399abefeb07d45a93f2711b4188d8d44948ec72"
+        },
+        "returnToHome": true,
+        "tabSwitching": true,
+        "muteSurvivesSelection": true
+      },
+      "seasonalSoundtrack": true,
+      "jump": true,
+      "story": {
+        "mode": "chapter",
+        "order": [
+          "opening",
+          "midtown",
+          "park"
+        ],
+        "completed": [],
+        "saved": "chapter"
+      },
+      "persistentNavigation": true,
+      "pageErrors": []
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 740,
+        "height": 360
+      },
+      "controls": {
+        "#start": {
+          "x": 48.09375,
+          "y": 242.109375,
+          "width": 190,
+          "height": 38,
+          "inside": true,
+          "reachable": true
+        },
+        "#oslo-greet": {
+          "x": 248.09375,
+          "y": 239.109375,
+          "width": 77.09375,
+          "height": 44,
+          "inside": true,
+          "reachable": true
+        },
+        "[data-mode=\"chapter\"]": {
+          "x": 48.09375,
+          "y": 203.109375,
+          "width": 47.375,
+          "height": 27,
+          "inside": true,
+          "reachable": true
+        },
+        "[data-mode=\"oslo\"]": {
+          "x": 192.859375,
+          "y": 203.109375,
+          "width": 105.765625,
+          "height": 27,
+          "inside": true,
+          "reachable": true
+        },
+        "#sound": {
+          "x": 609,
+          "y": 13,
+          "width": 32,
+          "height": 32,
+          "inside": true,
+          "reachable": true
+        }
+      },
+      "compactControls": {
+        "#start": {
+          "x": 36.90625,
+          "y": 217.625,
+          "width": 147.671875,
+          "height": 38,
+          "inside": true,
+          "reachable": true
+        },
+        "#oslo-greet": {
+          "x": 194.578125,
+          "y": 214.625,
+          "width": 77.09375,
+          "height": 44,
+          "inside": true,
+          "reachable": true
+        },
+        "[data-mode=\"chapter\"]": {
+          "x": 36.90625,
+          "y": 178.625,
+          "width": 47.375,
+          "height": 27,
+          "inside": true,
+          "reachable": true
+        },
+        "[data-mode=\"oslo\"]": {
+          "x": 181.671875,
+          "y": 178.625,
+          "width": 105.765625,
+          "height": 27,
+          "inside": true,
+          "reachable": true
+        },
+        "#sound": {
+          "x": 437,
+          "y": 13,
+          "width": 32,
+          "height": 32,
+          "inside": true,
+          "reachable": true
+        }
+      },
+      "frameTiming": {
+        "frames": 90,
+        "fps": 60,
+        "frameP95Ms": 16.7
+      },
+      "greeting": {
+        "poses": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "0"
+        ],
+        "originalLaugh": true,
+        "replay": true,
+        "silentAutomaticWave": true
+      },
+      "snow": {
+        "moving": true,
+        "paintedSample": 184,
+        "reducedMotionStatic": true,
+        "hiddenEventStopped": true
+      },
+      "successfulLaunch": true,
+      "score": {
+        "winterTitle": {
+          "duration": 137.2,
+          "loop": true,
+          "sha256": "4ad8003c0949469d2eee759084fc6e21784576e545e90c5e22e233d11c63ff36"
+        },
+        "winterRun": {
+          "duration": 77.8,
+          "loop": true,
+          "sha256": "2a32d5ebfeefb6a8ab56d4b89a85a5f8ea4ad921d78b7fd124d21f01135378f9"
+        },
+        "storyTitle": {
+          "duration": 72.88,
+          "loop": true,
+          "sha256": "c00d02e874e1ed0d387849055399abefeb07d45a93f2711b4188d8d44948ec72"
+        },
+        "returnToHome": true,
+        "tabSwitching": true,
+        "muteSurvivesSelection": true
+      },
+      "seasonalSoundtrack": true,
+      "jump": true,
+      "story": {
+        "mode": "chapter",
+        "order": [
+          "opening",
+          "midtown",
+          "park"
+        ],
+        "completed": [],
+        "saved": "chapter"
+      },
+      "persistentNavigation": true,
+      "pageErrors": []
+    }
+  ],
+  "portrait": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "controls": {
+      "#start": {
+        "x": 25.34375,
+        "y": 306.828125,
+        "width": 198.890625,
+        "height": 43,
+        "inside": true,
+        "reachable": true
+      },
+      "#oslo-greet": {
+        "x": 240.234375,
+        "y": 306.328125,
+        "width": 89.296875,
+        "height": 44,
+        "inside": true,
+        "reachable": true
+      },
+      "[data-mode=\"chapter\"]": {
+        "x": 25.34375,
+        "y": 266.328125,
+        "width": 55.921875,
+        "height": 30,
+        "inside": true,
+        "reachable": true
+      },
+      "[data-mode=\"oslo\"]": {
+        "x": 193.40625,
+        "y": 266.328125,
+        "width": 120.140625,
+        "height": 30,
+        "inside": true,
+        "reachable": true
+      },
+      "#sound": {
+        "x": 238,
+        "y": 23,
+        "width": 36,
+        "height": 36,
+        "inside": true,
+        "reachable": true
+      }
+    },
+    "titleInPortrait": true,
+    "runningRotatePrompt": true,
+    "landscapePlay": true,
+    "portraitReturn": true
+  }
+}
