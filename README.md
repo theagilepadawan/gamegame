@@ -12,8 +12,9 @@ the delivery trolleys, slide under low decorations, or take the raised paths.
 The Christmas chapter is available on a fresh profile. Return to **Story**
 to resume your selected New York chapter and runner.
 
-[Editable source and native art](release/The-Long-Run-Cutscene-Handoff.zip?raw=1) ·
-[Oslo references](docs/oslo-references.md) · [Verification](docs/verification-v128.md)
+For the editable project, download both ZIPs and extract them into the same folder. The first includes the game source, tests, runtime artwork and registered Santa animation sheets. The second adds the five native Oslo paintings for editing. Build from the extracted `game/` directory with `node build.mjs`.
+
+[Editable game source](release/The-Long-Run-Cutscene-Handoff.zip?raw=1) · [Native Oslo paintings](release/Oslo-v128-Masters.zip?raw=1) · [Release checksums](release/SHA256SUMS.txt) · [Oslo references](docs/oslo-references.md) · [Verification](docs/verification-v128.md)
 
 ## Version 1.27 — Jump the spread
 

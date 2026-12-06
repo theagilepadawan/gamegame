@@ -1,0 +1,224 @@
+{
+  "standalone": true,
+  "browser": "156.0.8078.79",
+  "reports": [
+    {
+      "profile": {
+        "name": "desktop",
+        "width": 1280,
+        "height": 720,
+        "runner": "nicolai"
+      },
+      "documentSha256": "44dab6f6d0047a86f3b5e163dcc4c639dba968d097a916e1cf86f6774dcb4ab7",
+      "result": {
+        "hits": [],
+        "jumps": 6,
+        "slides": 5,
+        "supported": true,
+        "actualJump": true,
+        "actualSlide": true,
+        "double": true,
+        "triple": true,
+        "actors": [
+          "run",
+          "walk"
+        ],
+        "obstacles": 11,
+        "won": true,
+        "cleared": 11,
+        "time": 60.00833333333057,
+        "text": "BANKPLASSEN · CHRISTMAS EVE\nGod\njul!\n\nGrete’s parcel made it to the bank.\n\nThe office lights stay on until the last runner is inside.\n\nMain menu\n→\nRetry chapter ↻"
+      },
+      "samples": [
+        {
+          "dead": false,
+          "cause": "",
+          "time": 6.5750000000001165,
+          "performance": {
+            "samples": 120,
+            "fps": 59.5,
+            "frameP95Ms": 16.7,
+            "cpuP95Ms": 0.9,
+            "physicsHz": 120,
+            "pixelRatio": 1,
+            "pixelRatioCap": 2.25,
+            "mobileZoom": 1,
+            "worldWidth": 960,
+            "worldHeight": 540,
+            "renderer": "district-canvas"
+          }
+        },
+        {
+          "dead": false,
+          "cause": "",
+          "time": 35.258333333331976,
+          "performance": {
+            "samples": 120,
+            "fps": 60,
+            "frameP95Ms": 16.8,
+            "cpuP95Ms": 0.6,
+            "physicsHz": 120,
+            "pixelRatio": 1,
+            "pixelRatioCap": 2.25,
+            "mobileZoom": 1,
+            "worldWidth": 960,
+            "worldHeight": 540,
+            "renderer": "district-canvas"
+          }
+        },
+        {
+          "dead": false,
+          "cause": "",
+          "time": 54.07499999999757,
+          "performance": {
+            "samples": 120,
+            "fps": 60,
+            "frameP95Ms": 16.8,
+            "cpuP95Ms": 0.5,
+            "physicsHz": 120,
+            "pixelRatio": 1,
+            "pixelRatioCap": 2.25,
+            "mobileZoom": 1,
+            "worldWidth": 960,
+            "worldHeight": 540,
+            "renderer": "district-canvas"
+          }
+        }
+      ],
+      "panelSweep": {
+        "samples": 601,
+        "paintedTiles": 6,
+        "joins": 5,
+        "largestGap": 0,
+        "maxVerticalDrift": 0
+      },
+      "arrival": {
+        "action": "walk",
+        "phase": "inside",
+        "depth": 0.32566032649595805,
+        "scale": 0.8110810260658807,
+        "frame": 10,
+        "x": 688.8211304478707,
+        "y": 408.64792661366573,
+        "door": {
+          "x": 710.4000000000001,
+          "y": 383,
+          "height": 46.988950276243095
+        },
+        "floor": 422
+      },
+      "idleRetryLost": true,
+      "keptStorySave": true,
+      "pageErrors": []
+    },
+    {
+      "profile": {
+        "name": "mobile",
+        "width": 740,
+        "height": 360,
+        "runner": "trond"
+      },
+      "documentSha256": "44dab6f6d0047a86f3b5e163dcc4c639dba968d097a916e1cf86f6774dcb4ab7",
+      "result": {
+        "hits": [],
+        "jumps": 6,
+        "slides": 5,
+        "supported": true,
+        "actualJump": true,
+        "actualSlide": true,
+        "double": true,
+        "triple": true,
+        "actors": [
+          "run",
+          "walk"
+        ],
+        "obstacles": 11,
+        "won": true,
+        "cleared": 11,
+        "time": 60.00833333333057,
+        "text": "BANKPLASSEN · CHRISTMAS EVE\nGod\njul!\n\nGrete’s parcel made it to the bank.\n\nThe office lights stay on until the last runner is inside.\n\nMain menu\n→\nRetry chapter ↻"
+      },
+      "samples": [
+        {
+          "dead": false,
+          "cause": "",
+          "time": 6.5750000000001165,
+          "performance": {
+            "samples": 120,
+            "fps": 59,
+            "frameP95Ms": 16.8,
+            "cpuP95Ms": 4.8,
+            "physicsHz": 120,
+            "pixelRatio": 1,
+            "pixelRatioCap": 2.25,
+            "mobileZoom": 1.071,
+            "worldWidth": 1036,
+            "worldHeight": 504,
+            "renderer": "pixi-webgl"
+          }
+        },
+        {
+          "dead": false,
+          "cause": "",
+          "time": 35.224999999998644,
+          "performance": {
+            "samples": 120,
+            "fps": 60,
+            "frameP95Ms": 16.8,
+            "cpuP95Ms": 2,
+            "physicsHz": 120,
+            "pixelRatio": 1,
+            "pixelRatioCap": 2.25,
+            "mobileZoom": 1.071,
+            "worldWidth": 1036,
+            "worldHeight": 504,
+            "renderer": "pixi-webgl"
+          }
+        },
+        {
+          "dead": false,
+          "cause": "",
+          "time": 54.024999999997576,
+          "performance": {
+            "samples": 120,
+            "fps": 60,
+            "frameP95Ms": 16.7,
+            "cpuP95Ms": 2,
+            "physicsHz": 120,
+            "pixelRatio": 1,
+            "pixelRatioCap": 2.25,
+            "mobileZoom": 1.071,
+            "worldWidth": 1036,
+            "worldHeight": 504,
+            "renderer": "pixi-webgl"
+          }
+        }
+      ],
+      "panelSweep": {
+        "samples": 601,
+        "paintedTiles": 6,
+        "joins": 5,
+        "largestGap": 0,
+        "maxVerticalDrift": 0
+      },
+      "arrival": {
+        "action": "walk",
+        "phase": "inside",
+        "depth": 0.3625802494528764,
+        "scale": 0.778305214326244,
+        "frame": 10,
+        "x": 746.2425679824919,
+        "y": 407.1342097724321,
+        "door": {
+          "x": 766.6399999999999,
+          "y": 383,
+          "height": 43.85635359116022
+        },
+        "floor": 422
+      },
+      "idleRetryLost": true,
+      "keptStorySave": true,
+      "pageErrors": []
+    }
+  ]
+}

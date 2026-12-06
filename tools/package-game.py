@@ -229,7 +229,7 @@ def write_checksums(version, html_hash):
     preview_extensions = {".png", ".webp", ".jpg", ".jpeg", ".gif", ".mp4", ".webm"}
     files.extend(sorted(path for path in RELEASE.iterdir()
                         if path.is_file() and tag.search(path.stem)
-                        and path.suffix.lower() in preview_extensions))
+                        and (path.suffix.lower() in preview_extensions or path.name.endswith("-browser.json"))))
     lines = [f"{file_digest(path)}  {path.name}\n" for path in files]
     (RELEASE / "SHA256SUMS.txt").write_text("".join(lines), encoding="utf-8")
     return files, omitted
@@ -251,10 +251,13 @@ def main():
     verify_game(html, version)
     html_hash = digest(html)
     files, omitted = write_checksums(version, html_hash)
-    print(json.dumps({"version": version, "archive": str(ARCHIVE),
+    print(json.dumps({"version": version, "archive": ARCHIVE.relative_to(ROOT).as_posix(),
                       "bytes": ARCHIVE.stat().st_size, "sha256": file_digest(ARCHIVE),
                       "htmlBytes": len(html), "htmlSha256": html_hash,
                       "crcVerified": True, "htmlByteIdentical": True,
+                      "sourceArchives": [{"filename": path.name, "bytes": path.stat().st_size,
+                                          "sha256": file_digest(path)} for path in files
+                                         if path == HANDOFF or path.name.endswith("-Masters.zip")],
                       "checksums": [path.name for path in files], "omitted": omitted}, indent=2))
 
 

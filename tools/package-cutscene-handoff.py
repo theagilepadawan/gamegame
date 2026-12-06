@@ -407,6 +407,7 @@ for name, relative in captures.items():
     url = f'https://github.com/theagilepadawan/gamegame/raw/{legacy_revision}/{relative}'
     legacy_notes.append(f'| [{name}]({url}) | `{sha(path)}` |')
 (refs / 'gameplay').mkdir(parents=True, exist_ok=True)
+copy(ROOT / 'release' / 'Oslo-v128-browser.json', refs / 'gameplay' / 'Oslo-v128-browser.json')
 (refs / 'gameplay' / 'NEW-YORK-STILLS.md').write_text('\n'.join(legacy_notes) + '\n')
 captures = {'central-park-gameplay.png': captures['central-park-gameplay.png']}
 for scene in ['opera', 'city-hall', 'bankplassen', 'mobile']:

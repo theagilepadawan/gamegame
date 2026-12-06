@@ -19,6 +19,17 @@ The Oslo background is one continuous 6144 × 724 painting assembled from five n
 - Endless retained all 22 section families, 45,824 checked terrain samples, 128 triple-jump bonus landings and 1,920 normally scheduled sections.
 - Browser regression checks covered New York menu, unlock, keyboard/gamepad, retry and world-seed behavior. The Endless difficulty browser suite cleared 32 skill crossings, four earned triple-jump bonus routes and eight pace transitions across two runners and two viewport sizes.
 
+## Compiled game and frame timing
+
+The tested standalone HTML contains 87 embedded assets, totals 78,460,611 bytes, and has SHA-256 `44dab6f6d0047a86f3b5e163dcc4c639dba968d097a916e1cf86f6774dcb4ab7`. Both browser runs checked the document hash, cleared all 11 hazards with real collisions, turned into the lit doorway, lost on a missed obstacle after retry and restored the saved New York runner and progression. Neither run requested an external runtime asset or reported a page error. The six backdrop panels covered the viewport across all 601 sampled positions with zero vertical drift or uncovered joins.
+
+| Chromium 156 profile | Renderer during samples | FPS at Opera, City Hall, Bankplassen | Frame interval p95 |
+| --- | --- | --- | --- |
+| 1280 × 720 desktop, Nicolai selected | Canvas after adaptive fallback | 59.5, 60.0, 60.0 | 16.7–16.8 ms |
+| 740 × 360 emulated touch, Trond selected | Pixi WebGL | 59.0, 60.0, 60.0 | 16.7–16.8 ms |
+
+Each checkpoint sampled 120 frames on the cloud machine. The mobile profile used Chromium touch emulation at device pixel ratio 1. Physical-device performance remains unmeasured. [Full browser report](../release/Oslo-v128-browser.json)
+
 ## Reproduce the checks
 
 From the source directory, run `npm ci` for the locked browser test dependencies, `npm run build` for the self-contained HTML, and `node serve.mjs` to serve the game on port 4181. With the server running, use:

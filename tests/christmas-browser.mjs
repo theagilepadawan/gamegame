@@ -125,12 +125,21 @@ async function play(profile) {
   page.on('request', r => { if (/^https?:/.test(r.url())) requests.add(r.url()); });
   const activate = selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
   try {
-    const response = await page.goto(url.href, {waitUntil: 'load'});
     let documentSha256;
     if (standalone) {
-      documentSha256 = createHash('sha256').update(await response.body()).digest('hex');
+      // The compiled HTML exceeds Chromium's DevTools response-body cache.
+      // Serve the exact downloaded bytes to this one navigation. Every runtime
+      // request still goes through Chromium and is recorded below.
+      const response = await fetch(url.href);
+      assert.equal(response.status, 200);
+      const documentBytes = Buffer.from(await response.arrayBuffer());
+      documentSha256 = createHash('sha256').update(documentBytes).digest('hex');
       if (process.env.EXPECTED_SHA256) assert.equal(documentSha256, process.env.EXPECTED_SHA256);
+      await page.route(url.href, route => route.fulfill({
+        status: 200, contentType: 'text/html; charset=utf-8', body: documentBytes,
+      }), {times: 1});
     }
+    await page.goto(url.href, {waitUntil: 'load'});
     await page.waitForFunction(() => window.longRun?.environment.ready && !document.querySelector('#splash') && !document.querySelector('#start').disabled);
     await activate('[data-character="' + profile.runner + '"]');
     const saved = await page.evaluate(storySave);
