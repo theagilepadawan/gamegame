@@ -996,6 +996,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 #intro .oslo-title em { color: var(--winter-gold); font-weight: 400; }
 [data-play-mode="oslo"] #intro #chapter-description,
 .stage[data-location="oslo"] #results :is(#cause, #result-detail):empty { display: none; }
+.stage[data-location="oslo"] #result-heading:lang(nb) { white-space: nowrap; }
 [data-play-mode="oslo"] #intro .mode-switch { margin: clamp(16px,3vh,30px) 0 18px; gap: 5px; }
 [data-play-mode="oslo"] #intro .mode-switch button {
   min-height: 30px; padding: 5px 13px; background: #112337c9; font-size: 11px;

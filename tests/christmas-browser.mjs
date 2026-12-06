@@ -533,6 +533,17 @@ async function play(profile) {
     assert.ok(Math.abs(arrival.x - arrival.door.x) < 50);
     if (!mobile) await page.screenshot({path: output + '/' + shotName('bankplassen')});
     await page.waitForFunction(() => longRun.state === 'over');
+    const greeting = page.getByRole('heading', {name: 'God jul!', exact: true});
+    const greetingLayout = await greeting.evaluate(heading => {
+      const firstWord = document.createRange();
+      firstWord.selectNodeContents(heading.firstChild);
+      const secondWord = heading.querySelector('span').getBoundingClientRect();
+      return {lang: heading.lang, lineOffset: secondWord.top - firstWord.getBoundingClientRect().top,
+        width: heading.scrollWidth, available: heading.clientWidth};
+    });
+    assert.equal(greetingLayout.lang, 'nb');
+    assert.ok(Math.abs(greetingLayout.lineOffset) <= 1 && greetingLayout.width <= greetingLayout.available + 1,
+      'The complete Norwegian greeting fits on one line');
     const result = await page.evaluate(() => ({...osloProbe, won: q.won, cleared: q.cleared, time: q.chapterTime, text: document.querySelector('#results').innerText}));
     assert.equal(result.won, true);
     assert.deepEqual(result.hits, []);

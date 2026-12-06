@@ -22782,7 +22782,7 @@ function qQ() {
   m("#result-heading").lang = q.districtId === "oslo" && q.won ? "nb" : document.documentElement.lang;
   if (q.districtId === "oslo") {
     m("#result-tag").textContent = q.won ? "BANKPLASSEN · CHRISTMAS EVE" : "CHRISTMAS IN OSLO";
-    m("#result-heading").innerHTML = q.won ? "God <br><span>jul!</span>" : "Try<br><span>again.</span>";
+    m("#result-heading").innerHTML = q.won ? "God <span>jul!</span>" : "Try<br><span>again.</span>";
     m("#cause").textContent = q.won ? "" : q.cause;
     m("#result-detail").textContent = "";
   }
