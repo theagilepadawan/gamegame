@@ -4,6 +4,17 @@
 
 This version starts exclusively from the supplied **The-Long-Run-New-York-NBIM-Arcade (1).html**. The source hash is recorded in `BASELINE.json`. All 40 original art, audio, font and identity source assets are preserved byte for byte; the runtime uses new scenery and venue art where described below.
 
+## Version 1.28 — Christmas in Oslo
+
+Choose **Christmas in Oslo** on the title screen, then **Start the delivery**.
+Santa Nicolai carries Grete’s last parcel from Bjørvika to Bankplassen. Jump
+the delivery trolleys, slide under low decorations, or take the raised paths.
+The Christmas chapter is available on a fresh profile. Return to **Story**
+to resume your selected New York chapter and runner.
+
+[Editable source and native art](release/The-Long-Run-Cutscene-Handoff.zip?raw=1) ·
+[Oslo references](docs/oslo-references.md) · [Verification](docs/verification-v128.md)
+
 ## Version 1.27 — Jump the spread
 
 Endless difficulty now advances with each half-step pace increase. Four new

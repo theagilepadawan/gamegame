@@ -313,7 +313,7 @@
     window.LR_MENU = {
       refresh: queueRefresh,
       focusChapter: function (id) { var i = cards.findIndex(function (card) { return card.dataset.district === id; }); if (i >= 0) activate(i, true); },
-      get state() { return { mode: isStory() ? "story" : "endless", selected: selectedCard().dataset.district, browsing: cards[browsing].dataset.district, runner: runner, moving: marker.dataset.motion !== "idle" }; }
+      get state() { return { mode: isStory() ? "story" : document.querySelector("[data-mode].selected").dataset.mode, selected: selectedCard().dataset.district, browsing: cards[browsing].dataset.district, runner: runner, moving: marker.dataset.motion !== "idle" }; }
     };
     refresh();
   }

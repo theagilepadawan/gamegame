@@ -54,7 +54,7 @@ try {
   progress('loading');
   await page.goto(process.env.TEST_URL || 'http://127.0.0.1:4181', {waitUntil: 'networkidle'});
   await page.waitForFunction(() => window.longRun && !document.querySelector('#start').disabled && !document.querySelector('#splash'));
-  assert.deepEqual(await page.locator('[data-mode]').evaluateAll(buttons => buttons.map(b => b.dataset.mode)), ['chapter', 'endless']);
+  assert.deepEqual(await page.locator('[data-mode]').evaluateAll(buttons => buttons.map(b => b.dataset.mode)), ['chapter', 'endless', 'oslo']);
   assert.deepEqual(await page.evaluate(() => LongRunBoard.boards.map(board => board.id)), ['endless']);
   assert.equal(await page.locator('#contrarian-preview').count(), 0);
   assert.equal(await visible('.world-picker'), false);

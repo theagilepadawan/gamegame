@@ -1,6 +1,10 @@
 # Latest user direction
 
-## Current authority: version 1.27
+## Version 1.28
+
+Christmas in Oslo is a separate playable chapter. Its original painted panels connect Bjørvika, the waterfront and Bankplassen at blue hour. Santa Nicolai uses the approved runner's registered poses. Current visual sources and production notes are in `game/assets/oslo/`, `game/assets/oslo-christmas/` and `game/docs/oslo-references.md`. See `game/docs/verification-v128.md` for the checks performed.
+
+## Version 1.27
 
 Endless levels now follow the same 1.5×, 2×, 2.5× and subsequent half-step pace
 marks as the speed progression. Four additional families bring the total to

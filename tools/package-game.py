@@ -6,6 +6,7 @@ not build or alter the HTML. Run again with --checksums-only after producing
 the matching cutscene handoff and previews.
 """
 from pathlib import Path
+from contextlib import ExitStack
 import argparse
 import hashlib
 import json
@@ -50,6 +51,15 @@ def source_input_manifest(source_root):
     for folder in {Path(relative).parent for relative in runtime}:
         for native in [*(source_root / folder).glob("*-native.png"), *(source_root / folder).glob("*-native.mp4")]:
             assets.add(native.relative_to(source_root).as_posix())
+    # Oslo's source paintings, costume registration and baking tools must
+    # travel with the exact textures they produce, even when build.mjs only
+    # references the resulting runtime WebPs.
+    for root in ["assets/oslo", "assets/oslo-christmas"]:
+        assets.update(path.relative_to(source_root).as_posix()
+                      for path in (source_root / root).rglob("*") if path.is_file())
+    for pattern in ["*oslo*", "*santa*"]:
+        assets.update(path.relative_to(source_root).as_posix()
+                      for path in (source_root / "tools").glob(pattern) if path.is_file())
     paths = {"build.mjs", "index.html", "game.css", "assets-manifest.json", *assets,
              *(path.relative_to(source_root).as_posix() for path in [*scripts, *styles])}
     return [{"path": relative, "bytes": (source_root / relative).stat().st_size,
@@ -60,14 +70,14 @@ def input_manifest_digest(inputs):
     return digest(json.dumps(inputs, sort_keys=True, separators=(",", ":")).encode("utf-8"))
 
 
-def verify_handoff_manifest(archive, folder):
+def verify_handoff_manifest(archives, folder):
     """Check every stored file without extracting or executing archive content."""
     prefix = folder + "/"
-    names = archive.namelist()
+    names = [name for archive in archives for name in archive.namelist()]
     if len(names) != len(set(names)) or any(not name.startswith(prefix) for name in names):
         raise ValueError("Handoff has duplicate entries or unexpected archive roots")
     manifest_name = prefix + "FILES-SHA256.json"
-    manifest = json.loads(archive.read(manifest_name))
+    manifest = json.loads(archives[0].read(manifest_name))
     if not isinstance(manifest, list):
         raise ValueError("Handoff file manifest must be a list")
     expected = {manifest_name}
@@ -79,11 +89,18 @@ def verify_handoff_manifest(archive, folder):
         if name in expected:
             raise ValueError("Handoff manifest repeats a path")
         expected.add(name)
-        data = archive.read(name)
+        data = read_entry(archives, name)
         if len(data) != item.get("bytes") or digest(data) != item.get("sha256"):
             raise ValueError(f"Handoff manifest mismatch: {relative}")
     if expected != set(names):
         raise ValueError("Handoff file manifest does not describe the complete archive")
+
+
+def read_entry(archives, name):
+    for archive in archives:
+        if name in archive.NameToInfo:
+            return archive.read(name)
+    raise ValueError(f"Missing handoff file: {name}")
 
 
 def verify_game(html, version):
@@ -112,6 +129,9 @@ Story follows Opening Bell, Midtown and Central Park. Endless offers seeded
 courses and unlocks after finishing all three Story chapters. Story has no
 scoreboard. Chapter progress and Endless scores are saved by the browser.
 
+Choose Christmas in Oslo on the title screen to play a separate winter
+delivery with Santa Nicolai. It is available from your first visit.
+
 Source and maintenance instructions:
 https://github.com/theagilepadawan/gamegame
 """.encode("utf-8")
@@ -136,15 +156,28 @@ https://github.com/theagilepadawan/gamegame
 
 def current_handoff(version, html_hash):
     if not HANDOFF.is_file():
-        return False
-    with zipfile.ZipFile(HANDOFF) as archive:
+        return []
+    with ExitStack() as opened:
+        archive = opened.enter_context(zipfile.ZipFile(HANDOFF))
+        archives = [archive]
+        files = [HANDOFF]
         candidates = [name for name in archive.namelist() if name.endswith("/HANDOFF-METADATA.json")]
         if len(candidates) != 1:
-            return False
+            return []
         metadata = json.loads(archive.read(candidates[0]))
         if metadata.get("gameVersion") != version or metadata.get("playableSha256") != html_hash:
-            return False
+            return []
         folder = candidates[0].rsplit("/", 1)[0]
+        extra = metadata.get("nativeArtPackage")
+        if extra:
+            expected_name = f"Oslo-v{''.join(version.split('.')[:2])}-Masters.zip"
+            if extra.get("filename") != expected_name:
+                raise ValueError("Unexpected companion archive name")
+            companion = RELEASE / expected_name
+            if companion.stat().st_size != extra["bytes"] or file_digest(companion) != extra["sha256"]:
+                raise ValueError("Native paintings ZIP differs from the handoff metadata")
+            archives.append(opened.enter_context(zipfile.ZipFile(companion)))
+            files.append(companion)
         playable_name = f"{folder}/playable/{HTML.name}"
         included = metadata.get("playableIncluded", True)
         if not isinstance(included, bool):
@@ -163,12 +196,12 @@ def current_handoff(version, html_hash):
                 raise ValueError("Source-only handoff rebuild input manifest is invalid")
             current_inputs = source_input_manifest(ROOT)
             if inputs != current_inputs:
-                return False
+                return []
             # The package creator has rebuilt these exact inputs. Compare them
             # against both the current workspace and stored bytes; a metadata
             # hash claim alone cannot make an unrelated source archive current.
             for item in current_inputs:
-                data = archive.read(f"{folder}/game/{item['path']}")
+                data = read_entry(archives, f"{folder}/game/{item['path']}")
                 if len(data) != item["bytes"] or digest(data) != item["sha256"]:
                     raise ValueError(f"Source-only handoff build input mismatch: {item['path']}")
             package = json.loads(archive.read(f"{folder}/game/package.json"))
@@ -177,8 +210,8 @@ def current_handoff(version, html_hash):
             instructions = archive.read(f"{folder}/playable/BUILD-AND-PLAY.md").decode("utf-8")
             if html_hash not in instructions:
                 raise ValueError("Source-only handoff instructions lack the expected HTML hash")
-            verify_handoff_manifest(archive, folder)
-        return True
+        verify_handoff_manifest(archives, folder)
+        return files
 
 
 def write_checksums(version, html_hash):
@@ -186,8 +219,9 @@ def write_checksums(version, html_hash):
     files.extend(path for name in ["The-Long-Run-Asset-Choices.zip", "City-Asset-Choices.png", "Park-Asset-Choices.png"]
                  if (path := RELEASE / name).is_file())
     omitted = []
-    if current_handoff(version, html_hash):
-        files.append(HANDOFF)
+    handoff_files = current_handoff(version, html_hash)
+    if handoff_files:
+        files.extend(handoff_files)
     elif HANDOFF.exists():
         omitted.append(f"{HANDOFF.name}: does not match this version and HTML")
     major, minor = version.split(".")[:2]

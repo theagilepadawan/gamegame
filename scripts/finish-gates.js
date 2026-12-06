@@ -19,7 +19,7 @@
     info.image = new Image(); info.image.src = info.src;
   }
   function definition(run) { return run?.mode === "chapter" ? definitions[run.districtId || "opening"] : null; }
-  function ready(run) { const info = definition(run); return !!(info?.image.complete && info.image.naturalWidth); }
+  function ready(run) { if(run?.districtId === "oslo") return LR_OSLO.ready(); const info = definition(run); return !!(info?.image.complete && info.image.naturalWidth); }
   function geometry(run) {
     const info = definition(run);
     if (!info) return null;
@@ -33,6 +33,7 @@
       hostX: info.host ? run.width - 48 + offset : null};
   }
   function begin(run, runner) {
+    if(run?.districtId === "oslo") return LR_OSLO.beginArrival(run);
     if (!ready(run)) return;
     const gate = geometry(run), gravity = 1900;
     const vy = run.grounded ? 0 : run.vy;
@@ -72,7 +73,7 @@
     }
     sequences.set(run, seq);
   }
-  function duration(run) { return reduce.matches ? .7 : sequences.get(run)?.duration ?? .95; }
+  function duration(run) { if(run?.districtId === "oslo") return reduce.matches ? .7 : LR_OSLO.arrivalDuration(run); return reduce.matches ? .7 : sequences.get(run)?.duration ?? .95; }
   function approachY(gate, x) {
     const points = gate.info.approach, local = (x - gate.left) / gate.info.scale;
     if (!points || local <= points[0][0]) return gate.floor;
@@ -89,6 +90,8 @@
     return gate.floor - (gate.info.interiorRise || 0) * t * t * (3 - 2 * t);
   }
   function actor(run, age) {
+    if(run?.districtId === "oslo") return reduce.matches
+      ? {x:run.x,y:run.floorY,action:"idle",frame:0} : LR_OSLO.actor(run,age);
     const seq = sequences.get(run);
     if (!seq || !run.won) return null;
     if (reduce.matches) return {x: seq.startX, y: seq.gate.floor, action: "idle", frame: 0};
@@ -138,16 +141,17 @@
       opacity: 1 - .24 * Math.max(0, (depth - .12) / .88)};
   }
   function drawWalk(ctx, runner, x, y, frame, scale, run, age) {
-    if (runner !== "nicolai" || !walkImage.complete || !walkImage.naturalWidth) return false;
+    const atlas = run?.districtId === "oslo" ? LR_OSLO.images.board : walkImage;
+    if (runner !== "nicolai" || !atlas?.complete || !atlas.naturalWidth) return false;
     // Registered native poses turn first, then show the back of his jacket.
     // Perspective is anchored at his feet, never scaled about the head.
     const state = run ? actor(run, age) : null;
     const f = Math.max(0, Math.min(11, frame));
     const s = scale * .84 * (state?.scale ?? 1) * 308 / (walkFeet[f] - walkTops[f]);
-    const cellW = walkImage.naturalWidth / 4, cellH = walkImage.naturalHeight / 3;
+    const cellW = atlas.naturalWidth / 4, cellH = atlas.naturalHeight / 3;
     const unit = 512 / cellH;
     ctx.save(); ctx.globalAlpha *= state?.opacity ?? 1;
-    ctx.drawImage(walkImage, f % 4 * cellW, Math.floor(f / 4) * cellH, cellW, cellH,
+    ctx.drawImage(atlas, f % 4 * cellW, Math.floor(f / 4) * cellH, cellW, cellH,
       x - cellW * unit * .5 * s, y - walkFeet[f] * unit * s, cellW * unit * s, 512 * s);
     ctx.restore();
     return true;
@@ -175,7 +179,8 @@
     c.fillStyle = blend; c.fillRect(0,0,1536,1200);
     return stationFoundation = canvas;
   }
-  function back(ctx, run, width) {
+  function back(ctx, run, width, age=0) {
+    if (run?.districtId === "oslo") { if (!reduce.matches) LR_OSLO.doorLight(ctx,run,age); return true; }
     if (!ready(run)) return false;
     const gate = gateFor(run), {info, left, floor} = gate, s = info.scale;
     if (left > width + 30 || left + 1536 * s < -30) return true;
@@ -204,6 +209,7 @@
     ctx.restore(); return true;
   }
   function front(ctx, run, width, age = 0) {
+    if (run?.districtId === "oslo") return;
     if (!ready(run)) return;
     const gate = gateFor(run), {info, left, floor} = gate, s = info.scale;
     if (left > width + 30 || left + 1536 * s < -30) return;
@@ -237,7 +243,7 @@
       run.chapterTime + (run.won ? Math.max(0, age) : 0), reduce.matches, run);
   }
   window.LR_FINISH = {ready, begin, duration, actor, drawWalk, back, front,
-    inspect(run) { const gate = gateFor(run), seq = sequences.get(run); return gate ? {id: run.districtId || "opening", left: gate.left, floor: gate.floor, interiorFloor: gate.floor - (gate.info.interiorRise || 0), threshold: gate.threshold, pier: gate.left + gate.info.pier * gate.info.scale, hostX: gate.hostX, ready: ready(run), duration: duration(run), active: sequences.has(run),
+    inspect(run) { if(run?.districtId === "oslo") return LR_OSLO.inspectArrival(run); const gate = gateFor(run), seq = sequences.get(run); return gate ? {id: run.districtId || "opening", left: gate.left, floor: gate.floor, interiorFloor: gate.floor - (gate.info.interiorRise || 0), threshold: gate.threshold, pier: gate.left + gate.info.pier * gate.info.scale, hostX: gate.hostX, ready: ready(run), duration: duration(run), active: sequences.has(run),
       boarding: !!seq?.boarding, walkReady: !!(walkImage.complete && walkImage.naturalWidth),
       landAt: seq?.land ?? null,
       turnAt: seq?.boarding ? seq.land + seq.boarding.runTime + seq.boarding.brake : null,

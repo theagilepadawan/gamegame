@@ -1,6 +1,10 @@
-# Version 1.27 — Endless pace levels and skill crossings
+# Version 1.28 — Christmas in Oslo
 
-See [the current verification record](verification-v127.md) for pace boundaries,
+The [Oslo verification record](verification-v128.md) covers the seasonal course, delivery, and release.
+
+## Version 1.27 — Endless pace levels and skill crossings
+
+See [the version 1.27 verification record](verification-v127.md) for pace boundaries,
 raised/moving gap landings, double-jump routes and real grounded triple-jump
 bonus routes. [Implementation](endless-v127.md) ·
 [Proposed next pass](endless-next-version.md).

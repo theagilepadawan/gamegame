@@ -921,3 +921,34 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 .film-controls button:focus-visible{outline:2px solid #f5d39d;outline-offset:4px}
 .film-controls button[hidden]{display:none}
 @media(max-height:440px){.film-frame{width:min(1050px,100%);padding-top:12px;padding-bottom:8px;gap:8px}.film-frame video{max-height:calc(100dvh - 72px)}.film-controls p{font-size:12px}.film-controls button{min-height:36px}}
+
+/* Winter chapter selection. The postcard uses the same Opera painting as the run. */
+.oslo-cover, #intro .oslo-title { display: none; }
+[data-play-mode="oslo"] .oslo-cover {
+  display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, #0a1833ef, #10213ada 28%, #12244380 52%, transparent 80%),
+    url("assets/oslo/opera-postcard.webp") center / cover no-repeat, #142d45;
+}
+[data-play-mode="oslo"] #intro h1.marquee,
+[data-play-mode="oslo"] #home-caption,
+[data-play-mode="oslo"] #home-hi { display: none; }
+[data-play-mode="oslo"] #intro { top: 22%; }
+[data-play-mode="oslo"] #intro .oslo-title {
+  display: block; margin: 0 0 .2em; color: #fff5df; font: 500 clamp(44px, 7vw, 112px)/.88 Georgia, serif;
+  letter-spacing: -.06em; text-shadow: 0 3px 18px #14253970;
+}
+#intro .oslo-title em { color: #f2d5a4; font-weight: 400; }
+[data-play-mode="oslo"] #intro #chapter-description { max-width: 36ch; color: #fff5df; }
+#intro [data-mode="oslo"].selected { background: #e8c896; border-color: #f9dfb7; color: #193348; }
+[data-play-mode="oslo"] #intro #start { background: #f1d9ae; color: #12243c; box-shadow: 3px 4px 0 #996642; }
+@media (max-height: 560px) and (orientation: landscape) {
+  #intro .mode-switch { flex-wrap: nowrap; }
+  #intro .mode-switch button { padding-inline: clamp(6px, 1.6vw, 14px); white-space: nowrap; }
+  [data-play-mode="oslo"] #intro { top: 20%; max-width: 63%; width: 380px; }
+  [data-play-mode="oslo"] #intro .oslo-title { font-size: clamp(31px, 11vh, 58px); }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .stage[data-play-mode="oslo"] #intro #start { width: min(270px, 48vw); }
+}
+
+#intro #load-status.oslo-load-error { display: block; font-size: 11px; color: #fff5df; }

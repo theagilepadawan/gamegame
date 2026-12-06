@@ -420,7 +420,7 @@ var LR_HAZARDS = (() => {
       if(h.guidance||h.platformId)h.base=mount+offset(h,q.time);
     }
   }
-  function cause(h) {return lines[h.label]||(h.type==="high"?"A lower ceiling than the forecast suggested.":"The market priced in your landing.");}
+  function cause(h) {if(h.artDistrict === "oslo") return h.type === "high" ? "The garland caught your hat. Slide under the lights." : "Parcel trolley ahead. Give the presents a little clearance."; return lines[h.label]||(h.type==="high"?"A lower ceiling than the forecast suggested.":"The market priced in your landing.");}
   function cleared(q,h) {
     if(!lines[h.label]||q.time-(q.lastPropQuip??-20)<9||q.flight||q.contrarian)return;
     q.lastPropQuip=q.time;q.emit("propQuip",{line:lines[h.label]});
@@ -1789,7 +1789,7 @@ function yu(e24, A) {
 }
 var yo = class extends hi {
   constructor(A, t, i = {}) {
-    super(A, t, { ...i, mode: "endless" }), this.mode = "chapter", this.districtId = i.districtId === "midtown" ? "midtown" : "park", this.district = Oo[this.districtId], this.terrainProfile = this.procedural ? Yo(this.seed, { districtId: this.districtId, ground: T }) : null, this.autoSpawn = false, this.speed = ye, this.chapterTime = 0, this.chapterDistance = 0, this.chapterLastPhase = "", this.routeChoice = null, this.routeResolved = false, this.routeRejoined = false, this.worldItems = [], this.setPiece = { id: this.districtId === "park" ? "stone-run" : "crane-corridor", name: this.districtId === "park" ? "THE WATER GARDEN" : "THE CRANE CORRIDOR", start: 38, end: 47, progress: 0, active: false }, this.prepareDistrict();
+    super(A, t, { ...i, mode: "endless" }), this.mode = "chapter", this.districtId = i.districtId === "oslo" ? "oslo" : i.districtId === "midtown" ? "midtown" : "park", this.district = this.districtId === "oslo" ? LR_OSLO.district : Oo[this.districtId], this.terrainProfile = this.procedural && this.districtId !== "oslo" ? Yo(this.seed, { districtId: this.districtId, ground: T }) : null, this.autoSpawn = false, this.speed = ye, this.chapterTime = 0, this.chapterDistance = 0, this.chapterLastPhase = "", this.routeChoice = null, this.routeResolved = false, this.routeRejoined = false, this.worldItems = [], this.setPiece = { id: this.districtId === "park" ? "stone-run" : "crane-corridor", name: this.districtId === "park" ? "THE WATER GARDEN" : "THE CRANE CORRIDOR", start: 38, end: 47, progress: 0, active: false }, this.prepareDistrict();
   }
   get chapterPhase() {
     let A = (this.district || Oo.park).phases, t = A.find((i) => this.chapterTime < i.end) || A.at(-1);
@@ -1799,7 +1799,7 @@ var yo = class extends hi {
     return Math.min(1, this.chapterTime / (this.district?.duration || 60));
   }
   terrainAt(A) {
-    return this.terrainProfile ? this.terrainProfile.at(A) : yu(this.districtId, A);
+    return this.districtId === "oslo" ? LR_OSLO.terrain(A) : this.terrainProfile ? this.terrainProfile.at(A) : yu(this.districtId, A);
   }
   floorAt(A) {
     return this.terrainAt(this.chapterDistance + A - this.x);
@@ -1812,6 +1812,7 @@ var yo = class extends hi {
     return i;
   }
   prepareDistrict() {
+    if (this.districtId === "oslo") return LR_OSLO.prepare(this);
     let A = this.districtId === "park", t = (g) => this.x + g * ye, i = (g) => this.terrainAt(g * ye), r = (g, l, E, I = null, Q = null, R = 54) => {
       const cycle = l === "high" && !I && (A ?
         ({6.5:[5.2,28],12.2:[4.4,22],35.4:[3.7,32],55.2:[3.3,24]})[g] :
@@ -2031,6 +2032,7 @@ var wo = class {
     for (let t of [this.splashes, this.ripples, this.flights]) for (let i of t) i.x += A;
   }
   background(A, t, i, r, o, s, n = false) {
+    if (A === "oslo") return LR_OSLO.backdrop2d(this.c, i, r, o);
     let a = this.c, g = A === "park";
     const view = window.LR_SCENERY?.projection?.(A, typeof q === "undefined" ? null : q, typeof Kt === "undefined" ? 0 : Kt);
     a.save();
@@ -2063,6 +2065,7 @@ var wo = class {
     I.addColorStop(0, "#071726af"), I.addColorStop(0.5, "#07172648"), I.addColorStop(1, "#07172600"), a.fillStyle = I, a.fillRect(0, 0, i, 120), a.restore();
   }
   terrain(A, t, i, r = false) {
+    if (A.districtId === "oslo") return LR_OSLO.drawTerrain(this.c, A, t);
     let o = this.c, s = A.districtId === "park", urban = A.districtId === "midtown", n = [];
     for (let R = -40; R <= t + 48; R += 24) n.push([R, A.floorAt(R)]);
     let a = Math.max(...n.map((R) => R[1])) + 750, g = Math.min(...n.map((R) => R[1]));
@@ -22216,6 +22219,28 @@ var tg = (e24, A, t) => Math.max(A, Math.min(t, e24)), qo = (e24, A) => (e24 % A
     s.update();
   }
   drawBackground(A, t, i, r, o = false, s = null) {
+    if (A === "oslo") {
+      this.openingSprite.visible = this.gradeSprite.visible = false;
+      // Preserve the regular compositor: native panorama pages sit behind the
+      // gameplay canvas and the existing near/far sprite batches.
+      window.LR_OFFICE_HOST?.pixi(this,A,t,i,r,qt,W);
+      window.LR_SHOPS?.pixi(this,A,t,i,r,qt,W,aA,hA);
+      const panels = LR_OSLO.layout(r,t,i);
+      this.sceneryTextures ||= new WeakMap();
+      this.tiles.forEach((tile,index) => {
+        const panel = panels[index];
+        tile.group.visible = !!panel;
+        if (!panel) return;
+        let texture = this.sceneryTextures.get(panel.image);
+        if (!texture) this.sceneryTextures.set(panel.image,texture=W.from(panel.image));
+        tile.sprite.texture = texture;
+        tile.group.position.set(panel.x,panel.y);
+        tile.group.scale.set(panel.width/texture.width,panel.height/texture.height);
+        tile.water.mesh.visible = tile.mask.visible = tile.glints.visible = false;
+      });
+      this.counts.water = 0;
+      return;
+    }
     const view = window.LR_SCENERY?.projection?.(A, this.run, this.worldLayer.y);
     window.LR_OFFICE_HOST && LR_OFFICE_HOST.pixi(this, A, t, i, r, qt, W, view);
     if (window.LR_SHOPS && LR_SHOPS.pixi(this, A, t, i, r, qt, W, aA, hA, view), this.openingSprite.visible = A === "opening", this.gradeSprite.visible = A !== "opening", A === "opening") {
@@ -22260,6 +22285,21 @@ var tg = (e24, A, t) => Math.max(A, Math.min(t, e24)), qo = (e24, A) => (e24 % A
     this.counts.water = Q;
   }
   drawLeaves(A, t, i, r, o, s) {
+    if (A === "oslo") {
+      const total=LR_OSLO.count(t,this.quality*(s?.osloTiming?.density ?? 1),this.reduced);
+      this.snowTexture ||= W.from(LR_OSLO.snowflakeTexture());
+      this.ambient.forEach(({sprite},index) => {
+        sprite.visible = index < total;
+        if (!sprite.visible) return;
+        const flake=LR_OSLO.flake(index,t,i,this.age,r);
+        sprite.texture=this.snowTexture; sprite.tint=0xffffff;
+        sprite.position.set(flake.x,flake.y); sprite.width=sprite.height=flake.r*2.5;
+        sprite.rotation=0; sprite.alpha=flake.a;
+      });
+      this.counts.snow = total; this.counts.leaves = this.counts.paper = 0;
+      return;
+    }
+    this.counts.snow=0;
     let n = this.reduced || s?.transfer ? 0 : Math.round((A === "park" ? 66 : A === "opening" ? s?.flight ? 5 : 24 : 18) * this.quality), a = 0, g = 0;
     for (let l = 0; l < this.ambient.length; l++) {
       let E = this.ambient[l], I = E.sprite;
@@ -22409,7 +22449,7 @@ var tg = (e24, A, t) => Math.max(A, Math.min(t, e24)), qo = (e24, A) => (e24 % A
     }
   }
   get stats() {
-    return { renderer: "pixi-webgl", ready: this.ready, lost: this.lost, error: this.error, id: this.id, phase: this.phase, inverted: this.inverted, openingBackdrop: !!this.openingSource, time: this.age, wind: this.windAt(0), quality: this.quality, reduced: this.reduced, active: { ...this.counts }, particleCount: this.counts.leaves + this.counts.paper + this.counts.bursts + this.counts.steam, particleCap: 144, burstCount: this.burstCount, reactionCount: this.reactionCount, renderCount: this.renderCount };
+    return { renderer: "pixi-webgl", ready: this.ready, lost: this.lost, error: this.error, id: this.id, phase: this.phase, inverted: this.inverted, openingBackdrop: !!this.openingSource, time: this.age, wind: this.windAt(0), quality: this.quality, reduced: this.reduced, active: { ...this.counts }, particleCount: this.counts.leaves + this.counts.paper + this.counts.bursts + this.counts.steam + (this.counts.snow || 0), particleCap: 144, burstCount: this.burstCount, reactionCount: this.reactionCount, renderCount: this.renderCount };
   }
 };
 var su = { leafCopper: { x: 19, y: 12, w: 218, h: 232, anchor: [0.5, 0.5] }, leafRed: { x: 268, y: 15, w: 232, h: 226, anchor: [0.5, 0.5] }, leafGold: { x: 566, y: 12, w: 149, h: 232, anchor: [0.5, 0.5] }, leafOlive: { x: 802, y: 12, w: 189, h: 232, anchor: [0.5, 0.5] }, canopyAmber: { x: 12, y: 292, w: 232, h: 185, anchor: [0.5, 0.5] }, canopyRust: { x: 268, y: 285, w: 232, h: 199, anchor: [0.5, 0.5] }, grass: { x: 524, y: 280, w: 232, h: 209, anchor: [0.5, 1] }, grassDry: { x: 780, y: 297, w: 232, h: 174, anchor: [0.5, 1] }, steam: { x: 22, y: 524, w: 213, h: 232, anchor: [0.5, 0.5] }, paper: { x: 268, y: 549, w: 232, h: 183, anchor: [0.5, 0.5] }, ribbon: { x: 524, y: 588, w: 232, h: 104, anchor: [0, 0.5] }, groundLeaves: { x: 780, y: 590, w: 232, h: 100, anchor: [0.5, 1] } };
@@ -22435,6 +22475,19 @@ er.src = "assets/original-35.webp";
 var po = new Image();
 po.src = "assets/original-36.webp";
 var $A = new eg(), nu = false, uo = false, Ot = { opening: { name: "Opening Bell", place: "LOWER MANHATTAN", note: "BULL RUN / SELL-OFF / IPO", copy: "Climb the bull run. Ride the sell-off.<br>Deflate the hype. Catch the 6 uptown.", next: "midtown" }, park: { name: "Central Park", place: "CENTRAL PARK", note: "LAKESIDE / CANOPY / STEPPING STONES", copy: "Autumn hills. A different path.<br>Follow the lake or take the canopy.", next: null }, midtown: { name: "Midtown", place: "MIDTOWN MANHATTAN", note: "STREET / SCAFFOLDS / CRANE WALK", copy: "Street level or the scaffold route.<br>Ride the cranes. Keep moving.", next: "park" } }, at = "opening";
+Ot.oslo = {
+  name: "Christmas in Oslo", place: "OSLO", note: "BJØRVIKA → RÅDHUSPLASSEN → BANKPLASSEN",
+  copy: "Grete has one last parcel. Take it from the Opera House to the bank before the office closes for Christmas.",
+  next: null
+};
+let beforeOslo = null, osloLoadFailed = false;
+const osloTicker = {
+  bjorvika: "Grete’s last parcel is bound for Bankplassen.",
+  akershus: "Follow the quay around the fortress.",
+  cityhall: "Turn inland at the twin towers.",
+  "santa-rally": "The upper route is open for the Santa rally.",
+  bankplassen: "Bankplassen 2. Look for the light in the doorway."
+};
 try {
   let e24 = localStorage.getItem("nyc.district");
   Object.hasOwn(Ot, e24) && (!window.LR_CH || LR_CH.unlocked(e24)) && (at = e24);
@@ -22501,6 +22554,7 @@ function fQ() {
 }
 new ResizeObserver(fQ).observe(mt);
 function pD() {
+  if (zA === "oslo") return Ot.oslo.note;
   return zA === "chapter" ? Ot[at].name.toUpperCase() + " \xB7 " + Ot[at].note : "ONE CITY. AN UNREASONABLY LONG HORIZON.";
 }
 function Mu() {
@@ -22510,11 +22564,24 @@ function SD() {
   nu || ![Fe, er, po, ...Object.values(gi)].every((e24) => e24.complete && e24.naturalWidth) || (nu = true, $A.init({ canvas: m("#environment"), gameplayCanvas: ht, openingCanvas: bA, backgrounds: gi, propsImage: er, ambienceImage: po, ambienceFrames: su }).then(() => $A.resize(eA, kA, ht.width, ht.height)).catch((e24) => console.warn("Using the Canvas renderer:", e24.message)));
 }
 function Ei() {
-  _i = Mu().every((e24) => e24.complete && e24.naturalWidth), m("#start").disabled = !_i || !!(window.LR_RUN && LR_RUN.previewing()), m("#load-status").textContent = window.LR_RUN && LR_RUN.previewing() ? LR_RUN.hint() : _i ? pD() : `Getting ${gt[PA].name} ready\u2026`, SD();
+  const seasonal = zA === "oslo", previewing = window.LR_RUN?.previewing();
+  _i = (!seasonal || window.LR_OSLO?.ready()) && Mu().every(image => image.complete && image.naturalWidth);
+  m("#start").disabled = !_i || !!previewing;
+  const status = m("#load-status");
+  status.classList.toggle("oslo-load-error", seasonal && osloLoadFailed);
+  if (seasonal && osloLoadFailed) status.textContent = "Winter artwork could not load. Select Christmas in Oslo to retry.";
+  else if (previewing) status.textContent = LR_RUN.hint();
+  else if (_i) status.textContent = pD();
+  else status.textContent = seasonal ? "Preparing the winter route…" : `Getting ${gt[PA].name} ready…`;
+  SD();
 }
 function LRS() {
   let e24 = gt[PA], p = PA === "nicolai" && window.LR_SHOES && LR_SHOES.ok() && (b === "home" ? zA === "chapter" && at === "park" : !!q && q.mode === "chapter" && q.districtId === "park");
-  si = p ? LR_SHOES.atlas : e24.atlas, ng = p ? LR_SHOES.flip : e24.flip;
+  if (b !== "home" && q?.districtId === "oslo" && LR_OSLO.ready()) {
+    si = LR_OSLO.images.runner; ng = LR_OSLO.images.flip;
+  } else {
+    si = p ? LR_SHOES.atlas : e24.atlas; ng = p ? LR_SHOES.flip : e24.flip;
+  }
   if (b === "home" && window.LR_RUN && LR_RUN.previewing()) {
     let x = LR_RUN.silhouette(gt.trond.atlas);
     x && (si = x);
@@ -22552,7 +22619,7 @@ function Eg() {
   mt.dataset.playMode = zA;
   window.LR_CH && (LR_CH.unlocked(at) || (at = "opening"), LR_CH.paint());
   LRS();
-  let e24 = Ot[at];
+  let e24 = zA === "oslo" ? Ot.oslo : Ot[at];
   for (let A of document.querySelectorAll("[data-district]")) {
     let t = A.dataset.district === at;
     A.classList.toggle("selected", t), A.setAttribute("aria-pressed", String(t));
@@ -22561,7 +22628,7 @@ function Eg() {
     let t = A.dataset.mode === zA;
     A.classList.toggle("selected", t), A.setAttribute("aria-pressed", String(t));
   }
-  m("#district-picker").classList.toggle("hidden", zA !== "chapter"), m("#chapter-description").innerHTML = zA === "chapter" ? e24.copy : "A fresh route from every seed.<br>Rising terrain. Tougher combinations. Room to recover.", m("#start-label").textContent = zA === "chapter" ? "Play " + e24.name : "Start endless", b === "home" && (m("#district").textContent = "NEW YORK"), GQ();
+  m("#district-picker").classList.toggle("hidden", zA !== "chapter"), m("#chapter-description").innerHTML = zA !== "endless" ? e24.copy : "A fresh route from every seed.<br>Rising terrain. Tougher combinations. Room to recover.", m("#start-label").textContent = zA === "oslo" ? "Start the delivery" : zA === "chapter" ? "Play " + e24.name : "Start endless", b === "home" && (m("#district").textContent = zA === "oslo" ? "OSLO" : "NEW YORK"), GQ();
 }
 function fu(e24) {
   if (Object.hasOwn(Ot, e24)) {
@@ -22599,7 +22666,7 @@ function mD() {
   window.LR_FINISH?.begin(q, PA);
   window.LR_MUSIC?.page("arrival");
   m("#touch-controls").classList.add("hidden");
-  if (De(), ni = 0, m("#event").classList.remove("show"), m("#ticker-text").textContent = q.districtId === "park" ? "The best returns sometimes come with a view." : q.districtId === "midtown" ? "Built for the long run." : "Hype is temporary. The horizon is long.", CA(523, 0.55, "sine", 0.03), CA(784, 0.7, "sine", 0.02), CA(1046, 0.85, "sine", 0.012), !gA) for (let e24 = 0; e24 < 30; e24++) bt.push({ x: q.x + (Math.random() - 0.5) * 110, y: q.y - 105 - Math.random() * 85, vx: (Math.random() - 0.5) * 120, vy: -45 - Math.random() * 150, life: 0.8 + Math.random() * 0.5, color: ["#eac98a", "#9fdec8", "#fff0c5"][e24 % 3], size: 3 });
+  if (De(), ni = 0, m("#event").classList.remove("show"), m("#ticker-text").textContent = q.districtId === "oslo" ? "One last parcel, delivered by hand." : q.districtId === "park" ? "The best returns sometimes come with a view." : q.districtId === "midtown" ? "Built for the long run." : "Hype is temporary. The horizon is long.", CA(523, 0.55, "sine", 0.03), CA(784, 0.7, "sine", 0.02), CA(1046, 0.85, "sine", 0.012), !gA) for (let e24 = 0; e24 < 30; e24++) bt.push({ x: q.x + (Math.random() - 0.5) * 110, y: q.y - 105 - Math.random() * 85, vx: (Math.random() - 0.5) * 120, vy: -45 - Math.random() * 150, life: 0.8 + Math.random() * 0.5, color: ["#eac98a", "#9fdec8", "#fff0c5"][e24 % 3], size: 3 });
 }
 async function qu() {
   try {
@@ -22630,6 +22697,14 @@ function confirmMenuRun() {
 }
 function Ko(e24 = zA, A = {}) {
   if (!_i || window.LR_RUN && LR_RUN.previewing()) return;
+  if (e24 === "oslo") {
+    if (!window.LR_OSLO?.ready()) return;
+    beforeOslo = { district: at, character: PA };
+    at = "oslo";
+    PA = "nicolai";
+    mt.dataset.runner = PA;
+    e24 = zA = "chapter";
+  }
   if (e24 !== "chapter" && e24 !== "endless") e24 = zA;
   if (e24 === "endless" && window.LR_CH && !LR_CH.endlessUnlocked()) {
     LR_CH.locked(m('[data-mode="endless"]')); return;
@@ -22646,7 +22721,7 @@ function Ko(e24 = zA, A = {}) {
   for (let r of ["#intro", "#home-caption", "#results", "#pause-screen"]) m(r).classList.add("hidden");
   window.LR_CINEMA?.prepare(q);
   for (let r of ["#live-hud", "#pause", "#touch-controls"]) m(r).classList.remove("hidden");
-  m("#district").textContent = Ot[q.districtId || "opening"].place, m("#pause").textContent = "\u2161", m("#pause").setAttribute("aria-label", "Pause"), m("#event").classList.remove("show", "hidden"), m("#next-chapter").classList.add("hidden"), m("#ticker-text").textContent = q.districtId === "park" ? "A long horizon leaves room for a walk in the park." : q.districtId === "midtown" ? "The growth outlook is under construction." : "Markets react to markets reacting.", Vu(), ht.focus({ preventScroll: true }), CA(392, 0.09), setTimeout(() => CA(587, 0.13), 100);
+  m("#district").textContent = Ot[q.districtId || "opening"].place, m("#pause").textContent = "\u2161", m("#pause").setAttribute("aria-label", "Pause"), m("#event").classList.remove("show", "hidden"), m("#next-chapter").classList.add("hidden"), m("#ticker-text").textContent = q.districtId === "oslo" ? "Grete’s delivery window closes at Christmas." : q.districtId === "park" ? "A long horizon leaves room for a walk in the park." : q.districtId === "midtown" ? "The growth outlook is under construction." : "Markets react to markets reacting.", Vu(), ht.focus({ preventScroll: true }), CA(392, 0.09), setTimeout(() => CA(587, 0.13), 100);
 }
 function completeRunPresentation() {
   qQ();
@@ -22659,6 +22734,12 @@ function qQ() {
   let t = q.collected >= 85 ? "GOLD RETURN" : q.collected >= 55 ? "SILVER RETURN" : "BRONZE RETURN";
   m("#result-detail").textContent = (q.won ? t + " · " : "") + (q.routeChoice ? q.routeChoice.label + " · " : "") + q.airLandings + " platform landings · " + q.collected + " pickups · best " + Math.max(e24, q.score).toLocaleString();
   if (story) m("#result-detail").textContent = q.won ? q.districtId === "park" ? "Endless is now open. The city has a few more surprises." : A.next === "park" ? "A change of pace awaits in Central Park." : "Next stop: Midtown." : "The next chapter is still ahead of you.";
+  if (q.districtId === "oslo") {
+    m("#result-tag").textContent = q.won ? "BANKPLASSEN · CHRISTMAS EVE" : "CHRISTMAS IN OSLO";
+    m("#result-heading").innerHTML = q.won ? "God<br><span>jul!</span>" : "One more<br><span>delivery.</span>";
+    m("#cause").textContent = q.won ? "Grete’s parcel made it to the bank." : q.cause;
+    m("#result-detail").textContent = q.won ? "The office lights stay on until the last runner is inside." : "The parcel is waiting at Bjørvika.";
+  }
   window.LR_ENDLESS && LR_ENDLESS.results(q, m);
   m("#result-seed").textContent = story ? "" : "WORLD · " + or(q.seed);
   m("#result-seed").classList.toggle("hidden", story);
@@ -22667,7 +22748,7 @@ function qQ() {
   m("#new-run").hidden = story;
   for (let r of ["#touch-controls", "#pause", "#event", "#chapter-strip"]) m(r).classList.add("hidden");
   m("#effects").replaceChildren();
-  let next = q.won && story ? (window.LR_CH && LR_CH.done(q.districtId || "opening"), q.districtId === "park" && window.LR_RUN && LR_RUN.won(gt.trond.atlas), A.next) : null;
+  let next = q.won && story && q.districtId !== "oslo" ? (window.LR_CH && LR_CH.done(q.districtId || "opening"), q.districtId === "park" && window.LR_RUN && LR_RUN.won(gt.trond.atlas), A.next) : null;
   if (story && q.won && q.districtId === "park" && window.LR_CH && !LR_CH.endlessUnlocked()) m("#result-detail").textContent = "Finish every Story chapter to open Endless.";
   const results = m("#results"), primaryId = next ? "next-chapter" : q.won && story ? "home" : "restart";
   const primary = document.getElementById(primaryId), actions = results.querySelector(".result-actions");
@@ -22696,6 +22777,12 @@ function CQ() {
   if (q?.won) m("#touch-controls").classList.add("hidden");
 }
 function Cu(e24 = true) {
+  if (beforeOslo) {
+    at = beforeOslo.district;
+    PA = beforeOslo.character;
+    zA = "oslo";
+    beforeOslo = null;
+  }
   window.LR_CINEMA?.cancel();
   window.LR_BRIEFING?.cancel();
   e24 && zA === "endless" && (qe = vo()), ze = [], Xt = 0, _t = -1, ni = -1, b = "home", SA.stop(), Kt = 0, q = null, De(), ut.reset(), $A.reset(), mt.classList.remove("playing");
@@ -22734,7 +22821,17 @@ m("#seed-form").addEventListener("submit", (e24) => {
 });
 for (let e24 of document.querySelectorAll("[data-mode]")) e24.onclick = () => {
   if (e24.dataset.mode === "endless" && window.LR_CH && !LR_CH.endlessUnlocked()) { LR_CH.locked(e24); return; }
-  b === "home" && ["chapter", "endless"].includes(e24.dataset.mode) && (zA = e24.dataset.mode, Eg(), Ei());
+  if (b !== "home") return;
+  zA = e24.dataset.mode;
+  if (zA === "oslo") {
+    window.LR_RUN?.preview(false);
+    Gu();
+    osloLoadFailed = false;
+    window.LR_OSLO.load().then(Ei).catch(() => {
+      osloLoadFailed = true; Ei();
+    });
+  }
+  Eg(); Ei();
 };
 m("#next-chapter").onclick = () => {
   if (b !== "over" || q?.mode !== "chapter" || !q.won) return;
@@ -22823,7 +22920,8 @@ function Lt(e24, A, t, i = 9, r = false) {
 var YD = { opening: ["OPENING BELL", "A long horizon starts with one good step."], bull: ["BULL RUN", "There is room at the top."], recovery: ["THE LONG VIEW", "Not every opportunity needs chasing."], selloff: ["COMPOUNDING", "Growth on growth. Keep your footing."], launch: ["IPO ROADSHOW", "Your next allocation comes with engines."], ipo: ["IPO HYPE MACHINE", "Keep your head. Watch the pressure."], landing: ["NEXT STOP: UPTOWN", "Take the 6. Keep the long view."] };
 function FD() {
   for (let e24 of q.events) {
-    if (q.districtId && ut.react(e24, q), $A.react(e24, q), e24.type === "routeChoice" && (Ge("YOUR ROUTE", e24.label, 1.5), m("#ticker-text").textContent = e24.id === "high" ? "Conviction comes with a little more altitude." : "A steady route is still a strategy."), e24.type === "setpiece" && (m("#ticker-text").textContent = q.districtId === "park" ? "One well-placed step at a time." : "Infrastructure requires a hands-on approach."), e24.type === "chapter" && q.districtId && (m("#district").textContent = Ot[q.districtId].place), e24.type === "chapter" && !q.districtId) {
+    if (q.districtId === "oslo" && e24.type === "chapter" && osloTicker[e24.id]) m("#ticker-text").textContent = osloTicker[e24.id];
+    if (q.districtId && ut.react(e24, q), $A.react(e24, q), e24.type === "routeChoice" && (Ge("YOUR ROUTE", e24.label, 1.5), m("#ticker-text").textContent = e24.id === "high" ? "Conviction comes with a little more altitude." : "A steady route is still a strategy."), e24.type === "setpiece" && (m("#ticker-text").textContent = q.districtId === "oslo" ? "A Santa rally is never guaranteed. The upper route is open." : q.districtId === "park" ? "One well-placed step at a time." : "Infrastructure requires a hands-on approach."), e24.type === "chapter" && q.districtId && (m("#district").textContent = Ot[q.districtId].place), e24.type === "chapter" && !q.districtId) {
       let A = YD[e24.id] || [e24.name, ""];
       e24.id !== "ipo" && Ge(A[0], A[1], 2.3), m("#district").textContent = A[0], m("#ticker-text").textContent = { bull: "Past performance has built quite a staircase.", selloff: "Liquidity is suddenly everyone\u2019s favourite word.", launch: "The valuation has requested clearance for take-off.", ipo: "The prospectus did mention a long runway." }[e24.id] || "Markets react to markets reacting.";
     }
@@ -22854,6 +22952,7 @@ function FD() {
     }
     if (e24.type === "superjump" && (CA(523, 0.34, "triangle", 0.025, 1046), CA(1568, 0.24, "sine", 0.013)), e24.type === "doublejump" && (CA(430, 0.16, "sine", 0.025, 920), Lt(q.x, e24.y - 58, "#85ffd0", 14)), e24.type === "land") {
       rr = 0;
+      if(q.districtId === "oslo" && !gA) LR_OSLO.land(q,e24.y ?? q.floorY);
       let A = e24.chainStage === 2 && q.chainReady;
       CA(A ? 523 : 100, A ? 0.13 : 0.045, A ? "sine" : "triangle", 0.02, A ? 784 : 100), A && CA(1046, 0.16, "sine", 0.013), Lt(q.x, e24.y ?? T, A ? "#ffe3a4" : "#c0c9d4", A ? 12 : 6);
     }
@@ -22939,6 +23038,10 @@ function Qu(e24, A) {
 }
 function kD(e24, A) {
   if (e24.taken) return;
+  if (q.districtId === "oslo") {
+    if (e24.x > -40 && e24.x < eA + 40) LR_OSLO_PROPS.pickup(d,e24,gA ? 0 : UA);
+    return;
+  }
   if (q.districtId && e24.route && q.routeResolved && !q.onRoute(e24)) {
     // A visible coin promises a collectible. Let the unchosen trail gently
     // disappear at the fork, while its physical scenery remains in place.
@@ -22957,6 +23060,7 @@ function OD(e24, A) {
   At.spring(e24, A);
 }
 function yD(e24) {
+  if (q.districtId === "oslo") return LR_OSLO.props(d, q, eA);
   if (q.districtId) {
     window.LR_SHOPS && LR_SHOPS.tick(q, eA, Ge), ut.scenery(q, eA, UA, gA);
     // The other branch belongs behind the current path, without disappearing.
@@ -23206,12 +23310,17 @@ function dQ() {
   return Math.max(0.35, Math.min(1, Vo / 2.25 * (gg.matches ? 0.72 : 1)));
 }
 function vu(e24 = false) {
+  if (q?.districtId === "oslo") q.osloViewHeight = kA;
   $D(), Ax();
-  let A = b !== "home", t = b === "playing" ? $i / (1 / 120) : 1, i = A && q ? q.speed * (1 - t) / 120 : 0, r = A ? Math.max(0, (q?.distance || 0) - i) : 0, o = q?.transfer, s = o ? Math.min(1, o.age / o.duration) : 1, n = o ? s < 0.5 ? !o.toContrarian : o.toContrarian : !!q?.contrarian, a = A ? q?.districtId || "opening" : "opening", g = a !== "opening", l = !e24 && $A.ready && !$A.lost;
+  let A = b !== "home", t = b === "playing" ? $i / (1 / 120) : 1, i = A && q ? q.speed * (1 - t) / 120 : 0, r = A ? Math.max(0, (q?.distance || 0) - i) : 0, o = q?.transfer, s = o ? Math.min(1, o.age / o.duration) : 1, n = o ? s < 0.5 ? !o.toContrarian : o.toContrarian : !!q?.contrarian, a = A ? q?.districtId || "opening" : "opening", g = a !== "opening", l = !e24 && $A.ready && !$A.lost && !(a === "oslo" && q.osloTiming?.canvas);
   if (ut.environment = l && g ? $A : null, At.environment = l ? $A : null, tx(), bA.style.transform = n ? "scaleY(-1)" : "none", bA.style.visibility = g || l ? "hidden" : "visible", mt.dataset.location = a, g || (nt && !nt.lost ? nt.render(r, UA, eA, kA) : ag && xD(r)), d.setTransform(ht.width / eA, 0, 0, ht.height / kA, 0, 0), d.clearRect(0, 0, eA, kA), g && !l && ut.background(a, gi[a], eA, kA, r, UA, gA), n && (d.translate(0, kA), d.scale(1, -1)), d.translate(0, o && (o.toContrarian || s < 0.5) ? 0 : Kt), g || WD(r), g ? ut.terrain(q || { districtId: a, floorAt: () => T, distance: r, chapterDistance: r, worldItems: [], setPiece: null }, eA, UA, gA) : A && (q?.mode === "chapter" || q?.procedural) && !q.contrarian && (!o || s >= 0.5) ? At.terrain(eA, (E) => q.floorAt(E - i), q.mode === "chapter" ? q.chapterDistance : r, UA, q.chapterPhase?.id, q.obstacles, i) : At.grid(eA, T, r, UA, A ? q?.obstacles : [], i), A) {
     if (q) {
+      if (a === "oslo" && !gA) {
+        d.save(); d.translate(0,-Kt); LR_OSLO.harbour(d,eA,kA,r,UA); d.restore();
+      }
       wD(), yD(i);
-      window.LR_FINISH?.back(d, q, eA);
+      if (a === "oslo" && !gA) LR_OSLO.powder(d,q);
+      window.LR_FINISH?.back(d, q, eA, ni);
       for (let I of q.pickups) kD(I, i);
       const exitActor = q.won ? window.LR_FINISH?.actor(q, ni) : null;
       if (!exitActor && (q.grounded && q.support !== null || !LR_GAPS.overlaps(q.obstacles, q.x - 20, q.x + 20, i))) { d.fillStyle = "#03091288"; d.beginPath(); d.ellipse(q.x, (q.grounded ? q.y : q.floorY ?? T) + 2, 25, 4, 0, 0, Math.PI * 2); d.fill(); }
@@ -23227,9 +23336,12 @@ function vu(e24 = false) {
     d.save(), d.fillStyle = "#030912", d.globalAlpha = 0.3, d.beginPath(), d.ellipse(E, T + 1.5, 44, 5, 0, 0, Math.PI * 2), d.fill(), d.globalAlpha = 0.5, d.beginPath(), d.ellipse(E + 2, T + 0.5, 30, 2.6, 0, 0, Math.PI * 2), d.fill(), d.restore(), MQ(E, T + 4, "idle", Math.floor(UA * 4) % 6, 0.48);
   }
   q?.districtId && ut.foreground(q, eA, UA, gA);
+  if (a === "oslo" && !l) {
+    d.save(); d.translate(0,-Kt); LR_OSLO.snow2d(d,eA,kA,UA,r,dQ()*(q.osloTiming?.density ?? 1),gA); d.restore();
+  }
   for (let E of ze) {
     let I = Math.min(1, E.age / E.life), Q = 1 - (1 - I) ** 3;
-    d.save(), d.globalAlpha = 1 - I, d.translate(E.x + (q.x - E.x) * Q, E.y + (q.y - 60 - E.y) * Q), d.scale(1 - I * 0.55, 1 - I * 0.55), At.pickup({ kind: E.kind, x: 0, y: 0 }, 0, UA, true), d.restore();
+    d.save(), d.globalAlpha = 1 - I, d.translate(E.x + (q.x - E.x) * Q, E.y + (q.y - 60 - E.y) * Q), d.scale(1 - I * 0.55, 1 - I * 0.55), (q?.districtId === "oslo" ? LR_OSLO_PROPS.pickup(d,{x:0,y:0},0) : At.pickup({ kind: E.kind, x: 0, y: 0 }, 0, UA, true)), d.restore();
   }
   for (let E of bt) d.globalAlpha = Math.max(0, Math.min(1, E.life / 0.6)), BQ(E.x, E.y, E.size, E.size, E.color, 1);
   d.globalAlpha = 1;
@@ -23244,6 +23356,7 @@ function Ku(e24) {
     au = e24; frameMeter.visible = false; requestAnimationFrame(Ku); return;
   }
   let A = (e24 - au) / 1e3 || 0, t = Math.min(0.05, A);
+  if (b === "playing" && q?.districtId === "oslo" && !document.hidden) LR_OSLO.sampleFrame(q,A,uo);
   if (au = e24, QQ += t, (b === "playing" || b === "home") && (UA += t), b === "playing") {
     for (q.districtId && ut.update(t, q, gA), $i += t * (window.LR_FX ? LR_FX.ts(t) : 1); $i >= 1 / 120 && b === "playing"; ) ir = q.y, q.step(1 / 120, og.size > 0 || $t.has("ArrowDown") || $t.has("KeyS")), FD(), $i -= 1 / 120;
     q.sliding && !q.won ? (fe += t, Ar = 0, IQ += t, IQ > 0.045 && (Lt(q.x - 17, q.y - 3, "#b8ccd7", 2, true), IQ = 0)) : (RQ && (Ar = 0), Ar += t, fe = 0), RQ = q.sliding, e24 - gu > 100 && (Vu(), gu = e24);
@@ -23298,7 +23411,12 @@ window.longRun = { get state() {
 }, get district() {
   return at;
 }, get environment() {
-  return { ...$A.stats, ready: $A.ready, lost: $A.lost, compositing: !!uo, quality: dQ() };
+  const stats = {...$A.stats,ready:$A.ready,lost:$A.lost,compositing:!!uo,quality:dQ()};
+  if (q?.districtId === "oslo" && !uo && b !== "home") {
+    const snow=LR_OSLO.count(eA,dQ()*(q.osloTiming?.density ?? 1),gA);
+    stats.renderer="district-canvas";stats.active.snow=snow;stats.particleCount=snow;
+  }
+  return stats;
 }, get performance() {
   const frames = Array.from(frameMeter.intervals.subarray(0, frameMeter.count)).sort((a, b) => a - b);
   const work = Array.from(frameMeter.work.subarray(0, frameMeter.count)).sort((a, b) => a - b);
@@ -23310,7 +23428,7 @@ window.longRun = { get state() {
 }, get renderer() {
   return uo ? "pixi-webgl" : b === "home" && zA === "chapter" && at !== "opening" || q?.districtId ? "district-canvas" : nt ? "webgl" : "canvas-fallback";
 }, get snapshot() {
-  return q ? { shield: q.shield, shieldDeployAge: _t, shieldImpact: Xt, seed: q.seed, seedCode: or(q.seed), procedural: !!q.procedural, terrainSamples: typeof q.terrainAt == "function" ? Array.from({ length: 16 }, (e24, A) => Math.round(q.terrainAt(A * 1400) * 100) / 100) : [], flightKind: q.flightKind, flightAge: q.flightAge, flightDuration: q.flightDuration, character: PA, districtId: q.districtId || "opening", support: q.support, routeChoice: q.routeChoice ? { ...q.routeChoice } : null, routeRejoined: q.routeRejoined ?? false, setPiece: q.setPiece ? { ...q.setPiece } : null, worldItems: q.worldItems?.map((e24) => ({ ...e24 })), chapterDuration: q.districtId ? Oo[q.districtId].duration : Ri, slideRecoverAge: q.slideRecoverAge, time: q.time, score: q.score, y: q.y, grounded: q.grounded, jumpCount: q.jumpCount, jumpChain: q.jumpChain, chainWindow: q.chainWindow, chainReady: q.chainReady, superJumpAge: q.superJumpAge, superJumpDuration: hr, flipAge: q.flipAge, airJumpAvailable: q.airJumpAvailable, sliding: q.sliding, theme: q.theme, speed: q.speed, conviction: q.conviction, width: eA, mode: q.mode, chapterTime: q.chapterTime, chapterPhase: q.chapterPhase, chapterProgress: q.chapterProgress, floorY: q.floorY, terrainSlope: q.terrainSlope, flight: q.flight, held: q.held, vy: q.vy, gates: q.gates?.map((e24) => ({ ...e24 })), priceWaves: q.priceWaves?.map((e24) => ({ ...e24, paths: e24.paths.map((A) => ({ ...A })) })), bossProgress: q.bossProgress, boss: q.boss ? { ...q.boss } : null, won: q.won, pickups: q.pickups.map((e24) => ({ ...e24 })), transfer: q.transfer ? { ...q.transfer } : null, contrarian: q.contrarian, contrarianDone: q.contrarianDone, platforms: q.platforms.map((e24) => ({ ...e24 })), route: q.route, obstacles: q.obstacles.map((e24) => ({ ...e24 })) } : null;
+  return q ? { shield: q.shield, shieldDeployAge: _t, shieldImpact: Xt, seed: q.seed, seedCode: or(q.seed), procedural: !!q.procedural, terrainSamples: typeof q.terrainAt == "function" ? Array.from({ length: 16 }, (e24, A) => Math.round(q.terrainAt(A * 1400) * 100) / 100) : [], flightKind: q.flightKind, flightAge: q.flightAge, flightDuration: q.flightDuration, character: PA, districtId: q.districtId || "opening", support: q.support, routeChoice: q.routeChoice ? { ...q.routeChoice } : null, routeRejoined: q.routeRejoined ?? false, setPiece: q.setPiece ? { ...q.setPiece } : null, worldItems: q.worldItems?.map((e24) => ({ ...e24 })), chapterDuration: q.districtId ? q.district.duration : Ri, slideRecoverAge: q.slideRecoverAge, time: q.time, score: q.score, y: q.y, grounded: q.grounded, jumpCount: q.jumpCount, jumpChain: q.jumpChain, chainWindow: q.chainWindow, chainReady: q.chainReady, superJumpAge: q.superJumpAge, superJumpDuration: hr, flipAge: q.flipAge, airJumpAvailable: q.airJumpAvailable, sliding: q.sliding, theme: q.theme, speed: q.speed, conviction: q.conviction, width: eA, mode: q.mode, chapterTime: q.chapterTime, chapterPhase: q.chapterPhase, chapterProgress: q.chapterProgress, floorY: q.floorY, terrainSlope: q.terrainSlope, flight: q.flight, held: q.held, vy: q.vy, gates: q.gates?.map((e24) => ({ ...e24 })), priceWaves: q.priceWaves?.map((e24) => ({ ...e24, paths: e24.paths.map((A) => ({ ...A })) })), bossProgress: q.bossProgress, boss: q.boss ? { ...q.boss } : null, won: q.won, pickups: q.pickups.map((e24) => ({ ...e24 })), transfer: q.transfer ? { ...q.transfer } : null, contrarian: q.contrarian, contrarianDone: q.contrarianDone, platforms: q.platforms.map((e24) => ({ ...e24 })), route: q.route, obstacles: q.obstacles.map((e24) => ({ ...e24 })) } : null;
 } };
 fQ();
 requestAnimationFrame(Ku);
