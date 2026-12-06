@@ -22498,8 +22498,9 @@ er.src = "assets/original-35.webp";
 var po = new Image();
 po.src = "assets/original-36.webp";
 var $A = new eg(), nu = false, uo = false, Ot = { opening: { name: "Opening Bell", place: "LOWER MANHATTAN", note: "BULL RUN / SELL-OFF / IPO", copy: "Climb the bull run. Ride the sell-off.<br>Deflate the hype. Catch the 6 uptown.", next: "midtown" }, park: { name: "Central Park", place: "CENTRAL PARK", note: "LAKESIDE / CANOPY / STEPPING STONES", copy: "Autumn hills. A different path.<br>Follow the lake or take the canopy.", next: null }, midtown: { name: "Midtown", place: "MIDTOWN MANHATTAN", note: "STREET / SCAFFOLDS / CRANE WALK", copy: "Street level or the scaffold route.<br>Ride the cranes. Keep moving.", next: "park" } }, at = "opening";
+const arcadeDocumentTitle = document.title;
 Ot.oslo = {
-  name: "Christmas in Oslo", place: "OSLO", note: "BJØRVIKA → RÅDHUSPLASSEN → BANKPLASSEN",
+  name: LR_OSLO.district.title, place: "OSLO", note: "BJØRVIKA → RÅDHUSPLASSEN → BANKPLASSEN",
   copy: "",
   next: null
 };
@@ -22643,6 +22644,7 @@ function Eg() {
   if (zA === "endless" && window.LR_CH && !LR_CH.endlessUnlocked()) zA = "chapter";
   mt.dataset.playMode = zA;
   if (b === "home") {
+    document.title = zA === "oslo" ? Ot.oslo.name + " · The Long Run" : arcadeDocumentTitle;
     const track = zA === "oslo" ? "oslo-title" : "title";
     if (SA.homeTrack !== track) {
       SA.homeTrack = track;

@@ -4,11 +4,11 @@
 
 This version starts exclusively from the supplied **The-Long-Run-New-York-NBIM-Arcade (1).html**. The source hash is recorded in `BASELINE.json`. All 40 original art, audio, font and identity source assets are preserved byte for byte; the runtime uses new scenery and venue art where described below.
 
-## Version 1.31 — Christmas in Oslo
+## Version 1.31 — ’Twas the Night Before Christmas Earnings
 
 Unzip the playable game and open **The-Long-Run-Christmas-in-Oslo.html**. On the harbour postcard, greet Nicolai or start the run. *Jingle Jamboree* plays on the Christmas title. *Winter Level Chorus* accompanies the run from Bjørvika to Bankplassen, where Nicolai walks into the left bronze doorway.
 
-[Watch the Bankplassen arrival](release/Oslo-v131-arrival.mp4?raw=1) · [Editable game source](release/The-Long-Run-Cutscene-Handoff.zip?raw=1) · [Native artwork](release/Oslo-v131-Masters.zip?raw=1) · [Release checksums](release/SHA256SUMS.txt)
+[Christmas title](release/Oslo-v131-title-desktop.jpg?raw=1) · [Watch the Bankplassen arrival](release/Oslo-v131-arrival.mp4?raw=1) · [Doorway detail](release/Oslo-v131-entry-detail.jpg?raw=1) · [Editable game source](release/The-Long-Run-Cutscene-Handoff.zip?raw=1) · [Native artwork](release/Oslo-v131-Masters.zip?raw=1) · [Release checksums](release/SHA256SUMS.txt)
 
 ## Version 1.30 — Winter at Bankplassen
 

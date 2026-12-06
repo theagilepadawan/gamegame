@@ -990,10 +990,18 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
   width: min(47vw, 640px); max-width: none; opacity: 1;
 }
 [data-play-mode="oslo"] #intro .oslo-title {
-  display: block; margin: 0; color: #fff3dc; font: 400 clamp(66px, 7.6vw, 120px)/.85 Georgia, serif;
-  letter-spacing: -.073em; text-shadow: 0 2px 22px #13203366;
+  display: block; margin: 0; color: #fff3dc;
+  font: 400 clamp(62px, min(7.6vw, 14vh), 118px)/.88 Georgia, serif;
+  letter-spacing: -.06em; text-shadow: 0 2px 22px #13203366;
 }
-#intro .oslo-title em { color: var(--winter-gold); font-weight: 400; }
+#intro .oslo-title > * { display: block; width: max-content; }
+#intro .oslo-title > span { color: inherit; }
+#intro .oslo-title .oslo-title-opening {
+  margin: 0 0 .3em .06em; color: #f2e4d1; font-size: .42em; line-height: 1.1; letter-spacing: -.025em;
+}
+#intro .oslo-title em {
+  color: var(--winter-gold); font-weight: 400; line-height: .99;
+}
 [data-play-mode="oslo"] #intro #chapter-description,
 .stage[data-location="oslo"] #results :is(#cause, #result-detail):empty { display: none; }
 .stage[data-location="oslo"] #result-heading:lang(nb) { white-space: nowrap; }
@@ -1051,23 +1059,26 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 @media (orientation: landscape) and (max-height: 560px) {
   .stage[data-play-mode="oslo"] { --cast-size: min(70vh,44vw); --cast-right: 3.5%; --cast-base: 0%; }
   [data-play-mode="oslo"] #intro { top: 51%; width: 48vw; }
-  [data-play-mode="oslo"] #intro .oslo-title { font-size: clamp(37px,12vh,64px); }
+  [data-play-mode="oslo"] #intro .oslo-title { font-size: clamp(36px, min(8vw, 14vh), 66px); }
   [data-play-mode="oslo"] #intro .mode-switch { gap: 4px; margin-bottom: 9px; flex-wrap: nowrap; }
   [data-play-mode="oslo"] #intro .mode-switch button { min-height: 27px; padding: 4px 10px; font-size: 10px; }
   [data-play-mode="oslo"] #intro #start { width: min(190px,26vw); min-height: 38px; font-size: 12px; padding: 8px 11px; }
+  [data-play-mode="oslo"] #start .keycap { display: none; }
   [data-play-mode="oslo"] .title-actions { gap: 10px; }
   [data-play-mode="oslo"] #oslo-greet { font-size: 11px; }
   [data-play-mode="oslo"] .oslo-route { bottom: max(3%,env(safe-area-inset-bottom)); font-size: 10px; }
-  .stage[data-play-mode="oslo"]:not(.playing) .now-playing { top: 47px; }
+  .stage[data-play-mode="oslo"]:not(.playing) .now-playing { top: 47px; min-height: 38px; gap: 7px; padding: 4px 9px; }
+  [data-play-mode="oslo"] .music-record { flex-basis: 29px; width: 29px; height: 29px; }
 }
 @media (orientation: portrait) {
   .stage[data-play-mode="oslo"] { --cast-size: min(43dvh,82vw,440px); --cast-right: 0%; --cast-base: 7%; }
   .stage[data-play-mode="oslo"]:not(.playing) #rotate { display: none; }
   [data-play-mode="oslo"] .oslo-cover { background-position: center, center, 51% center; }
   [data-play-mode="oslo"] #intro { top: max(77px,10%); transform: none; width: 88%; }
-  [data-play-mode="oslo"] #intro .oslo-title { font-size: clamp(50px,min(15vw,9.5dvh),90px); }
+  [data-play-mode="oslo"] #intro .oslo-title { font-size: clamp(46px, min(15.8vw, 9.5dvh), 90px); }
   [data-play-mode="oslo"] #intro .mode-switch { margin-bottom: 10px; }
   [data-play-mode="oslo"] #intro #start { width: 51vw; font-size: 13px; min-height: 43px; }
+  [data-play-mode="oslo"] #start .keycap { display: none; }
   [data-play-mode="oslo"] .oslo-route { bottom: max(3%,env(safe-area-inset-bottom)); font-size: 10px; }
   .stage[data-play-mode="oslo"]:not(.playing) .now-playing { top: auto; bottom: 7%; left: 5%; right: auto; max-width: 39%; }
 }

@@ -1,8 +1,8 @@
-# Version 1.31 — Christmas in Oslo
+# Version 1.31 — ’Twas the Night Before Christmas Earnings
 
 [Title playback and controls](../release/Oslo-v131-title-browser.json) · [Bankplassen arrival and complete course](../release/Oslo-v131-course-browser.json) · [Entrance recording](../release/Oslo-v131-arrival.mp4)
 
-The Christmas title has no subtitle. The victory screen shows **Bankplassen · Christmas Eve** and **God jul!**. A collision still shows the relevant obstacle advice. In a 960 × 540 game viewport, the renderer centers the rear walk on the left entrance at x=639.54. The boots cross the sill at y=380.02 and the cap clears the lintel by five game units. Nicolai stays fully visible until the bronze doors cover him. The 8.7-second silent recording uses the released standalone HTML.
+The harbour postcard reads **’Twas the Night Before Christmas Earnings**. The victory screen shows **Bankplassen · Christmas Eve** and the single-line greeting **God jul!**. A collision still shows the relevant obstacle advice. In a 960 × 540 game viewport, the renderer centers the rear walk on the left entrance at x=639.54. The boots cross the sill at y=380.02 and the cap clears the lintel by five game units. Nicolai stays fully visible until the bronze doors cover him. The silent recording uses the released standalone HTML. [Compare the doorway at the same point in the animation](../release/Oslo-v131-entry-detail.jpg).
 
 Run `node tests/christmas-physics.mjs` to check the six supporting-foot contacts, doorway alignment, clearance and door timing. The four playthroughs cover two viewport widths, street and balcony routes, and grounded and late-jump arrivals. The standard New York entrance, handheld entrance, Endless difficulty and standalone checks also passed.
 

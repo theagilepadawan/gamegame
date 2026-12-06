@@ -21,13 +21,13 @@ function verifyArrival(run, airborne) {
   const oslo = world.LR_OSLO;
   oslo.beginArrival(run);
   const gate = oslo.entry(run);
-  const {landAt, turnAt, walkAt, sillAt, closeAt, closedAt, stepDuration} = oslo.inspectArrival(run);
+  const {landAt, turnAt, walkAt, sillAt, plantedAt, closeAt, closedAt, stepDuration} = oslo.inspectArrival(run);
   const at = age => oslo.actor(run, age);
   const start = at(0);
   near(start.y, run.y, .01, 'The arrival continues from the actual runner position');
   assert.equal(run.grounded, !airborne);
   assert.ok(landAt >= 0 && landAt < turnAt && turnAt < walkAt && walkAt < sillAt
-    && sillAt < closeAt && closeAt < closedAt && closedAt <= oslo.arrivalDuration(run));
+    && sillAt < plantedAt && plantedAt < closeAt && closeAt < closedAt && closedAt <= oslo.arrivalDuration(run));
   if (airborne) {
     assert.ok(landAt > 0);
     assert.ok(['jump', 'fall'].includes(start.action));
@@ -40,7 +40,7 @@ function verifyArrival(run, airborne) {
 
   const poses = new Set();
   let previousY = Infinity;
-  for (let time = walkAt + .001; time < closeAt; time += 1 / 120) {
+  for (let time = walkAt + .001; time < plantedAt; time += 1 / 120) {
     const pose = at(time);
     poses.add(pose.frame);
     assert.equal(pose.action, 'walk');
@@ -67,7 +67,20 @@ function verifyArrival(run, airborne) {
     near(early.shadowY, late.shadowY, .35, 'Supporting boot stays planted in depth');
     assert.ok(late.y < early.y, 'The body moves past the planted boot');
   }
-  assert.ok(at(closeAt).y < gate.y, 'Santa is inside before the door starts to close');
+  // The floor occupies the bottom 30% of the real vestibule. Both planted
+  // soles must be on the nearest slab before the returning leaves reach him.
+  for (const t of [plantedAt, closeAt, closeAt+.15]) {
+    const pose=at(t);
+    assert.equal(pose.phase,'settled');
+    assert.equal(pose.frame,3,'Settle on the rear double-support pose');
+    assert.ok(pose.otherBootX-pose.shadowX>7,'Two separately planted, visible boots');
+    for (const y of [pose.shadowY,pose.otherBootY]) {
+      const floorFraction=1-(gate.y-y)/gate.height;
+      assert.ok(floorFraction>.88 && floorFraction<.97,'Each sole touches the nearest interior slab');
+    }
+    assert.ok(pose.scale/sill.scale>.92 && pose.scale<sill.scale,'Maintain human scale just inside the sill');
+    assert.equal(pose.opacity,1,'The solid figure disappears behind the returning door leaves');
+  }
   console.log('PASS Oslo arrival', run.width, airborne ? 'airborne' : 'grounded', 'landing, six footfalls, centred sill and door clearance');
 }
 

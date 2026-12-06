@@ -7,6 +7,7 @@ import {chromium} from 'playwright';
 
 const out = process.env.CAPTURE_DIR || 'review/oslo-title';
 const filename = 'The-Long-Run-Christmas-in-Oslo.html';
+const chapterTitle = '’Twas the Night Before Christmas Earnings';
 const sourceUrl = process.env.TEST_URL || 'http://127.0.0.1:4181/';
 const standalone = !!process.env.STANDALONE_HTML;
 let server, documentSha256, entryUrl = new URL('?mode=oslo', sourceUrl).href, canonicalUrl = sourceUrl;
@@ -80,6 +81,19 @@ async function verifyRecording(page, key, verifyBytes = false) {
 }
 
 async function checkControls(page) {
+  const headline = page.getByRole('heading', {name: chapterTitle, level: 1, exact: true});
+  assert.ok(await headline.isVisible());
+  assert.equal((await headline.innerText()).replace(/\s+/g, ' ').trim(), chapterTitle);
+  assert.equal(await page.title(), chapterTitle + ' · The Long Run');
+  assert.equal(await page.locator('[data-mode="oslo"]').textContent(), 'Christmas in Oslo');
+  const fits = await headline.evaluate(title => {
+    const menuTop = document.querySelector('#intro .mode-switch').getBoundingClientRect().top;
+    return [...title.children].every(line => {
+      const {top, left, right, bottom} = line.getBoundingClientRect();
+      return top >= 0 && left >= 0 && right <= innerWidth && bottom <= menuTop;
+    });
+  });
+  assert.ok(fits, 'Every title line fits above the menu');
   const boxes = await page.evaluate(() => {
     const selectors = ['#start', '#oslo-greet', '[data-mode="chapter"]', '[data-mode="oslo"]', '#sound'];
     return Object.fromEntries(selectors.map(selector => {

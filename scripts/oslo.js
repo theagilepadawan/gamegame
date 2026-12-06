@@ -5,7 +5,7 @@
   "use strict";
   const speed = 320, duration = 60;
   const district = {
-    id: "oslo", name: "CHRISTMAS IN OSLO", title: "CHRISTMAS IN OSLO",
+    id: "oslo", name: "CHRISTMAS IN OSLO", title: "’Twas the Night Before Christmas Earnings",
     place: "OSLO", duration, highRoute: "QUAYSIDE WALK", lowRoute: "HARBOUR ROAD",
     finish: "Bankplassen 2.",
     phases: [
@@ -390,9 +390,10 @@
     const brakeTime=2*brakeDistance/(speed+turnSpeed);
     const cruise=Math.max(0,(gate.x-carry-brakeDistance-landingX)/speed);
     const turnAt=land+cruise+brakeTime, walkAt=turnAt+turnTime;
-    const sillAt=walkAt+sillStep*stepDuration, closeAt=sillAt+.28, closedAt=closeAt+.72;
+    const sillAt=walkAt+sillStep*stepDuration, plantedAt=walkAt+(lastStep-.25)*stepDuration;
+    const closeAt=plantedAt+.055, closedAt=closeAt+.54;
     arrivals.set(run,{land,landingX,vy,floor,startY:run.y,turnSpeed,carry,cruise,brakeTime,
-      turnAt,walkAt,sillAt,closeAt,closedAt,duration:closedAt+.14});
+      turnAt,walkAt,sillAt,plantedAt,closeAt,closedAt,duration:closedAt+.10});
   }
   function arrivalDuration(run) { return arrivals.get(run)?.duration || 3; }
   function actor(run,age) {
@@ -421,19 +422,32 @@
     // Walk a straight line in depth. Equal physical steps shorten on screen
     // as the ground recedes. The fourth contact lands on the painted sill.
     const sillScale=Math.min(.94,(gate.height-5)/fullHeight);
-    const project=s=>s/(sillScale*sillStep+(1-sillScale)*s);
-    const at=s=>m.floor+(gate.y-m.floor)*project(s);
-    const distance=step+.5*(beat+smooth(beat)), depth=project(distance);
-    const scale=1-(1-sillScale)*depth, x=gate.x, y=at(distance);
+    const exterior=s=>s/(sillScale*sillStep+(1-sillScale)*s);
+    // The entry mat is immediately behind the sill. Shorten the two last
+    // steps as he arrives on it, keeping him nearly life-size in the doorway.
+    const mat=s=>1-(1-limited((s-sillStep)/(lastStep-sillStep)))**2;
+    const at=s=>s<=sillStep ? m.floor+(gate.y-m.floor)*exterior(s) : gate.y-gate.height*.065*mat(s);
+    const size=s=>s<=sillStep ? 1-(1-sillScale)*exterior(s) : sillScale*(1-.061*mat(s));
+    const distance=step+.5*(beat+smooth(beat)), scale=size(distance), x=gate.x, y=at(distance);
+    const depth=(m.floor-y)/(m.floor-at(lastStep)), indoor=limited(distance-sillStep+.18);
+    if(age>=m.plantedAt) {
+      // Complete the last step with both soles down. His weight settles
+      // through his knees while the returning door leaves pass in front.
+      const [crown,sole,centre]=walkPoses[3], scale=size(lastStep), px=fullHeight*scale/(sole-crown);
+      const y=at(lastStep);
+      return {x,y,action:"walk",phase:"settled",frame:3,scale,depth:1,opacity:1,crossed:true,gate,indoor:1,
+        settle:Math.sin(Math.PI*limited((age-m.plantedAt)/.21)),bendX:0,bendY:0,
+        shadowX:x+(149-centre)*px,shadowY:y,otherBootX:x+(207-centre)*px,otherBootY:y-px};
+    }
     const [crown,sole,centre,bootX,bootY]=walkPoses[frame], px=fullHeight*scale/(sole-crown);
     const ankleX=x+(bootX-centre)*px, ankleY=y+(bootY-sole)*px;
     // Through mid-stance the supporting boot stays on one paving stone. A
     // slight bend below the coat lets the torso continue over that foot.
     const pin=smooth(limited(Math.min(beat,1-beat)/.30));
-    const plantScale=1-(1-sillScale)*project(step+.5);
+    const plantScale=size(step+.5);
     const bendX=(x+(step%2 ? 3 : -3)*plantScale-ankleX)*pin;
     const bendY=(at(step+.5)-plantScale-ankleY)*pin;
-    return {x,y,action:"walk",phase:"inside",frame,scale,depth:depth/project(lastStep),opacity:1,
+    return {x,y,action:"walk",phase:"inside",frame,scale,depth,opacity:1,indoor,
       crossed:age>=m.sillAt,gate,shadowX:ankleX+bendX,shadowY:ankleY+bendY,bendX,bendY};
   }
 
@@ -442,22 +456,43 @@
     const g=pose.gate;
     c.beginPath();c.rect(g.x-g.width/2,g.y-g.height,g.width,g.height+.3);c.clip();
   }
+  let litPose,litFrame=-1,litLevel=-1;
+  function lobbyPose(frame,light) {
+    const cell=362,level=Math.round(light*10);
+    if(!litPose) {
+      litPose=document.createElement("canvas");litPose.width=litPose.height=cell;
+    }
+    if(frame===litFrame && level===litLevel) return litPose;
+    const c=litPose.getContext("2d");
+    c.clearRect(0,0,cell,cell);
+    c.drawImage(images.board,(frame%4)*cell,Math.floor(frame/4)*cell,cell,cell,0,0,cell,cell);
+    // The overhead lobby light warms the shoulders; the boots pick up the
+    // cooler stone. Source-atop keeps the painted silhouette fully opaque.
+    const lamp=c.createLinearGradient(225,35,136,345);
+    lamp.addColorStop(0,"rgba(254,210,147,.24)");lamp.addColorStop(.45,"rgba(213,156,95,.12)");
+    lamp.addColorStop(1,"rgba(42,47,53,.21)");
+    c.save();c.globalCompositeOperation="source-atop";c.globalAlpha=level/10;
+    c.fillStyle=lamp;c.fillRect(0,0,cell,cell);c.restore();
+    litFrame=frame;litLevel=level;return litPose;
+  }
   function drawWalk(c,run,age) {
     const pose=actor(run,age);
     if(!pose || pose.action!=="walk" || !images.board?.naturalWidth) return false;
     const f=pose.frame, [crown,sole,centre,,bootY]=walkPoses[f];
     const k=fullHeight*pose.scale/(sole-crown);
-    const cell=362, u=(f%4)*cell, v=Math.floor(f/4)*cell;
+    const cell=362, texture=pose.indoor>0 ? lobbyPose(f,pose.indoor) : images.board;
+    const u=texture===images.board?(f%4)*cell:0, v=texture===images.board?Math.floor(f/4)*cell:0;
+    const ky=k*(1-.009*(pose.settle||0));
     c.save();clipDoor(c,pose);
-    c.translate(pose.x-centre*k,pose.y-sole*k);c.scale(k,k);
-    if(!pose.bendX && !pose.bendY) c.drawImage(images.board,u,v,cell,cell,0,0,cell,cell);
+    c.translate(pose.x-centre*k,pose.y-sole*ky);c.scale(k,ky);
+    if(!pose.bendX && !pose.bendY) c.drawImage(texture,u,v,cell,cell,0,0,cell,cell);
     else {
       // The upper body keeps its proportions. The lower legs flex about the
       // knee, meeting the weight-bearing sole and its small contact shadow.
       const knee=251, reach=(bootY-knee)*k;
-      c.drawImage(images.board,u,v,cell,knee,0,0,cell,knee);
+      c.drawImage(texture,u,v,cell,knee,0,0,cell,knee);
       c.translate(0,knee);c.transform(1,0,pose.bendX/reach,1+pose.bendY/reach,0,0);
-      c.drawImage(images.board,u,v+knee,cell,cell-knee,0,0,cell,cell-knee);
+      c.drawImage(texture,u,v+knee,cell,cell-knee,0,0,cell,cell-knee);
     }
     c.restore();return true;
   }
@@ -472,10 +507,26 @@
     const scale=pose.scale??1;
     const stamp=(x,y,rx,ry)=>c.drawImage(footShadow,x-rx*scale,y-ry*scale,rx*scale*2,ry*scale*2);
     c.save();clipDoor(c,pose);
-    c.globalAlpha*=.44;stamp(pose.x,pose.shadowY??pose.y,pose.action==="walk"?16:24,3.5);
-    if(pose.shadowX!==undefined) {
-      c.globalAlpha=1;stamp(pose.shadowX,pose.shadowY,6.8,1.9);
+    const opacity=c.globalAlpha, ground=pose.shadowY??pose.y;
+    if(pose.crossed) {
+      // Warm overhead light behind him casts a short, soft shadow forward
+      // across the mat. The denser marks start at each supporting sole.
+      c.globalAlpha=opacity*.83;
+      stamp(pose.x+3*scale,ground+3*scale,26,6.3);
+    } else {
+      c.globalAlpha=opacity*.44;stamp(pose.x,ground,pose.action==="walk"?19:24,3.5);
     }
+    const sole=(x,y)=>{
+      if(x===undefined) return;
+      if(pose.crossed) {
+        c.globalAlpha=opacity*.78;stamp(x+1.7*scale,y+1.65*scale,10,3.6);
+        c.globalAlpha=opacity;c.fillStyle="#171b22b0";c.beginPath();
+        c.ellipse(x,y+.40*scale,6.5*scale,1.15*scale,0,0,Math.PI*2);c.fill();
+      } else {
+        c.globalAlpha=opacity;stamp(x,y,7.8,2.35);
+      }
+    };
+    sole(pose.shadowX,pose.shadowY);sole(pose.otherBootX,pose.otherBootY);
     c.restore();
   }
 
@@ -532,7 +583,8 @@
     const p=entry(run),m=arrivals.get(run);
     return {id:"oslo",active:!!m,boarding:!!m,ready:ready(),walkReady:!!images.board?.naturalWidth,
       threshold:p.x,floor:run.floorY,boardingFloor:p.y,landAt:m?.land??null,turnAt:m?.turnAt??null,
-      walkAt:m?.walkAt??null,sillAt:m?.sillAt??null,closeAt:m?.closeAt??null,closedAt:m?.closedAt??null,
+      walkAt:m?.walkAt??null,sillAt:m?.sillAt??null,plantedAt:m?.plantedAt??null,
+      closeAt:m?.closeAt??null,closedAt:m?.closedAt??null,
       stepDuration,duration:arrivalDuration(run)};
   }
   function backdrop2d(c,w,h,distance){
